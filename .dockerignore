@@ -19,4 +19,6 @@
 **/*.py[cod]
 **/flask_session
 **/instance
-src/gemini_documentation/build
+src/gemini_documentation/build/*
+!src/gemini_documentation/build/html/
+!src/gemini_documentation/build/html/**

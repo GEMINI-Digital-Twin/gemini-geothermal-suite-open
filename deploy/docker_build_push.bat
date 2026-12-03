@@ -26,6 +26,11 @@ if not defined VERSION goto :invalid_version
 echo(%VERSION%| findstr /r /x "[0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*" >nul
 if errorlevel 1 goto :invalid_version
 
+echo Building documentation.
+call "%~dp0..\ci\windows\run_documentation.bat"
+if errorlevel 1 goto :documentation_failed
+if not exist "src\gemini_documentation\build\html\index.html" goto :documentation_failed
+
 echo Building %IMAGE%:%VERSION% and %IMAGE%:latest from the same image.
 docker build --file "%~dp0dockerfile" --build-arg "GEMINI_VERSION=%VERSION%" ^
     --tag "%IMAGE%:%VERSION%" --tag "%IMAGE%:latest" .
@@ -45,6 +50,10 @@ exit /b 0
 
 :invalid_version
 >&2 echo Expected a MAJOR.MINOR.PATCH version in [tool.poetry] in pyproject.toml.
+goto :failure
+
+:documentation_failed
+>&2 echo Documentation build failed or HTML output is missing; no Docker image was built or pushed.
 goto :failure
 
 :build_failed

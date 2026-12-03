@@ -8,13 +8,22 @@ For a complete configuration example, see the
 
 ## Build locally
 
+Install Python 3.11 and Poetry, then install the documentation dependencies once:
+
+```powershell
+poetry install
+```
+
+Build the image:
+
 ```powershell
 .\deploy\docker_build_push.bat -BuildOnly
 ```
 
+The script calls `ci\windows\run_documentation.bat` before Docker and includes
+the generated HTML in the image. A documentation failure stops the build.
 The script reads the version from `pyproject.toml` and tags the same image with
-that version (currently `1.0.5`) and `latest`. Python dependencies are installed
-inside Docker; no host Python is needed.
+that version (currently `1.0.5`) and `latest`.
 
 ## Build and publish
 
