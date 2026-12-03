@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2.2. Quick Start (Docker) &mdash; GEMINI Geothermal Digital Twin (72-add-deployment-docker)</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=19f00094" />
+
+  
+  <!--[if lt IE 9]>
+    <script src="_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="_static/jquery.js?v=5d32c60e"></script>
+        <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="_static/documentation_options.js?v=04035499"></script>
+        <script src="_static/doctools.js?v=9a2dae69"></script>
+        <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="2.3. Installation" href="start_installation.html" />
+    <link rel="prev" title="2.1. Quick Start (Beginners)" href="start_installation_quickstart.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            GEMINI Geothermal Digital Twin
+          </a>
+              <div class="version">
+                72-add-deployment-docker
+              </div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Table of Contents</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="index_about_gemini.html">1. About GEMINI</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index_getting_started.html">2. Getting started</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="start_installation_quickstart.html">2.1. Quick Start (Beginners)</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">2.2. Quick Start (Docker)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#minimum-requirements">2.2.1. Minimum requirements</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#steps">2.2.2. Steps</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#build-your-own-image">2.2.3. Build your own image</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#manage-the-stack">2.2.4. Manage the stack</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="start_installation.html">2.3. Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="start_login.html">2.4. Login Page</a></li>
+<li class="toctree-l2"><a class="reference internal" href="start_main_page.html">2.5. Main Page Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="start_projects.html">2.6. Projects</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="index_setup.html">3. Set-up</a></li>
+<li class="toctree-l1"><a class="reference internal" href="index_applications.html">4. Applications</a></li>
+<li class="toctree-l1"><a class="reference internal" href="index_sourcecode.html">5. Source code documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="glossary.html">6. Glossary</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">GEMINI Geothermal Digital Twin</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index_getting_started.html"><span class="section-number">2. </span>Getting started</a></li>
+      <li class="breadcrumb-item active"><span class="section-number">2.2. </span>Quick Start (Docker)</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/start_installation_docker.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="quick-start-docker">
+<span id="docker-installation"></span><h1><span class="section-number">2.2. </span>Quick Start (Docker)<a class="headerlink" href="#quick-start-docker" title="Link to this heading"></a></h1>
+<p>Run the complete GEMINI stack in Docker: the GUI, framework module, Celery worker,
+and supporting services. No local Python or Poetry installation is needed.</p>
+<section id="minimum-requirements">
+<h2><span class="section-number">2.2.1. </span>Minimum requirements<a class="headerlink" href="#minimum-requirements" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Docker Desktop</strong>, running Linux containers, with Docker Compose v2</p></li>
+<li><p><strong>Git</strong></p></li>
+</ul>
+<p>The commands below use Windows PowerShell and run from the repository root.</p>
+</section>
+<section id="steps">
+<h2><span class="section-number">2.2.2. </span>Steps<a class="headerlink" href="#steps" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p>Clone the repository:</p></li>
+</ol>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">clone</span> <span class="n">https</span><span class="p">://</span><span class="n">github</span><span class="p">.</span><span class="n">com</span><span class="p">/</span><span class="n">GEMINI-Digital-Twin</span><span class="p">/</span><span class="n">gemini-geothermal-suite-open</span><span class="p">.</span><span class="n">git</span>
+<span class="nb">cd </span><span class="n">gemini-geothermal-suite-open</span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>Configure <code class="docutils literal notranslate"><span class="pre">deploy\.env</span></code>:</p></li>
+</ol>
+<p>If you already have this file, edit it instead of overwriting it. Otherwise:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="nb">Copy-Item</span> <span class="p">.</span><span class="n">env</span><span class="p">.</span><span class="n">template</span> <span class="p">.\</span><span class="n">deploy</span><span class="p">\.</span><span class="n">env</span>
+</pre></div>
+</div>
+<p>Use the following example, replacing the example passwords. Application
+connections use Docker service names, not <code class="docutils literal notranslate"><span class="pre">localhost</span></code>. Grafana’s browser-facing
+URLs still use <code class="docutils literal notranslate"><span class="pre">localhost</span></code>.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">GEMINI_PLANT</span><span class="o">=</span><span class="n">geothermal_example</span>
+<span class="n">GEMINI_FRONTEND_PORT</span><span class="o">=</span><span class="mi">5101</span>
+<span class="n">GEMINI_ADMIN_EMAIL</span><span class="o">=</span><span class="n">admin</span><span class="nd">@example</span><span class="o">.</span><span class="n">com</span>
+<span class="n">GEMINI_ADMIN_NAME</span><span class="o">=</span><span class="n">admin</span>
+<span class="n">GEMINI_ADMIN_PASSWORD</span><span class="o">=</span><span class="n">change</span><span class="o">-</span><span class="n">me</span>
+
+<span class="n">GEMINI_MYSQLDB_URL</span><span class="o">=</span><span class="n">mysqldb</span>
+<span class="n">MYSQL_ROOT_PASSWORD</span><span class="o">=</span><span class="n">root</span>
+<span class="n">MYSQL_DATABASE</span><span class="o">=</span><span class="n">gemini_database</span>
+
+<span class="n">INFLUXDB_URL</span><span class="o">=</span><span class="n">http</span><span class="p">:</span><span class="o">//</span><span class="n">influxdb</span><span class="p">:</span><span class="mi">8086</span>
+<span class="n">INFLUXDB_ORG</span><span class="o">=</span><span class="n">gemini</span>
+<span class="n">INFLUXDB_BUCKET</span><span class="o">=</span><span class="n">gemini</span>
+<span class="n">INFLUXDB_USERNAME</span><span class="o">=</span><span class="n">admin</span>
+<span class="n">INFLUXDB_PASSWORD</span><span class="o">=</span><span class="n">change</span><span class="o">-</span><span class="n">me</span><span class="o">-</span><span class="n">too</span>
+<span class="n">DOCKER_INFLUXDB_INIT_MODE</span><span class="o">=</span><span class="n">setup</span>
+<span class="n">DOCKER_INFLUXDB_INIT_ORG</span><span class="o">=</span><span class="n">gemini</span>
+<span class="n">DOCKER_INFLUXDB_INIT_BUCKET</span><span class="o">=</span><span class="n">gemini</span>
+<span class="n">DOCKER_INFLUXDB_INIT_USERNAME</span><span class="o">=</span><span class="n">admin</span>
+<span class="n">DOCKER_INFLUXDB_INIT_PASSWORD</span><span class="o">=</span><span class="n">change</span><span class="o">-</span><span class="n">me</span><span class="o">-</span><span class="n">too</span>
+
+<span class="n">CELERY_BROKER_URL</span><span class="o">=</span><span class="n">redis</span><span class="p">:</span><span class="o">//</span><span class="n">redis</span><span class="p">:</span><span class="mi">6379</span><span class="o">/</span><span class="mi">0</span>
+<span class="n">CELERY_RESULT_BACKEND</span><span class="o">=</span><span class="n">redis</span><span class="p">:</span><span class="o">//</span><span class="n">redis</span><span class="p">:</span><span class="mi">6379</span><span class="o">/</span><span class="mi">0</span>
+
+<span class="n">MONGODB_HOST</span><span class="o">=</span><span class="n">mongodb</span>
+<span class="n">MONGODB_PORT</span><span class="o">=</span><span class="mi">27017</span>
+<span class="n">MONGODB_USERNAME</span><span class="o">=</span><span class="n">admin</span>
+<span class="n">MONGODB_PASSWORD</span><span class="o">=</span><span class="n">change</span><span class="o">-</span><span class="n">me</span>
+<span class="n">MONGO_INITDB_ROOT_USERNAME</span><span class="o">=</span><span class="n">admin</span>
+<span class="n">MONGO_INITDB_ROOT_PASSWORD</span><span class="o">=</span><span class="n">change</span><span class="o">-</span><span class="n">me</span>
+
+<span class="n">LLM_MODEL_VERSION</span><span class="o">=</span><span class="n">llama3</span><span class="mf">.2</span>
+<span class="n">EMBED_MODEL_VERSION</span><span class="o">=</span><span class="n">snowflake</span><span class="o">-</span><span class="n">arctic</span><span class="o">-</span><span class="n">embed</span>
+<span class="n">TRANSLATION_LLM_MODEL</span><span class="o">=</span><span class="n">zongwei</span><span class="o">/</span><span class="n">gemma3</span><span class="o">-</span><span class="n">translator</span><span class="p">:</span><span class="mi">4</span><span class="n">b</span>
+<span class="n">CHROMADB_GUI_HOST</span><span class="o">=</span><span class="n">chromadb</span>
+<span class="n">CHROMADB_GUI_PORT</span><span class="o">=</span><span class="mi">8000</span>
+<span class="n">OLLAMA_GUI_HOST</span><span class="o">=</span><span class="n">ollama</span>
+<span class="n">OLLAMA_GUI_PORT</span><span class="o">=</span><span class="mi">11434</span>
+<span class="n">OLLAMA_HOST</span><span class="o">=</span><span class="mf">0.0.0.0</span><span class="p">:</span><span class="mi">11434</span>
+
+<span class="n">GRAFANA_URL</span><span class="o">=</span><span class="n">http</span><span class="p">:</span><span class="o">//</span><span class="n">localhost</span><span class="p">:</span><span class="mi">3000</span>
+<span class="n">GF_SERVER_ROOT_URL</span><span class="o">=</span><span class="n">http</span><span class="p">:</span><span class="o">//</span><span class="n">localhost</span><span class="p">:</span><span class="mi">5101</span><span class="o">/</span><span class="n">grafana</span><span class="o">/</span>
+<span class="n">GF_SERVER_SERVE_FROM_SUB_PATH</span><span class="o">=</span><span class="n">true</span>
+<span class="n">GF_SECURITY_ALLOW_EMBEDDING</span><span class="o">=</span><span class="n">true</span>
+<span class="n">GF_SECURITY_ADMIN_USER</span><span class="o">=</span><span class="n">admin</span>
+<span class="n">GF_SECURITY_ADMIN_EMAIL</span><span class="o">=</span><span class="n">admin</span><span class="nd">@example</span><span class="o">.</span><span class="n">com</span>
+<span class="n">GF_SECURITY_ADMIN_PASSWORD</span><span class="o">=</span><span class="n">change</span><span class="o">-</span><span class="n">me</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">MYSQL_ROOT_PASSWORD=root</span></code> matches the current application configuration.
+Keep each database’s application and initialization credentials identical.
+Leave <code class="docutils literal notranslate"><span class="pre">GEMINI_PROJECT_FOLDER</span></code> unset to use the shared Docker volume.</p>
+<p>The default GEMINI image tag is <code class="docutils literal notranslate"><span class="pre">latest</span></code>. To use a specific published release,
+add <code class="docutils literal notranslate"><span class="pre">GEMINI_IMAGE_TAG=1.0.5</span></code> to <code class="docutils literal notranslate"><span class="pre">deploy\.env</span></code>.</p>
+<ol class="arabic simple" start="3">
+<li><p>Download and start the stack:</p></li>
+</ol>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">docker</span> <span class="n">compose</span> <span class="p">-</span><span class="n">-env</span><span class="o">-file</span> <span class="p">.\</span><span class="n">deploy</span><span class="p">\.</span><span class="n">env</span> <span class="o">-f</span> <span class="p">.\</span><span class="n">deploy</span><span class="p">\</span><span class="n">docker-compose-deploy</span><span class="p">.</span><span class="n">yml</span> <span class="n">pull</span>
+<span class="n">docker</span> <span class="n">compose</span> <span class="p">-</span><span class="n">-env</span><span class="o">-file</span> <span class="p">.\</span><span class="n">deploy</span><span class="p">\.</span><span class="n">env</span> <span class="o">-f</span> <span class="p">.\</span><span class="n">deploy</span><span class="p">\</span><span class="n">docker-compose-deploy</span><span class="p">.</span><span class="n">yml</span> <span class="n">up</span> <span class="n">-d</span>
+</pre></div>
+</div>
+<p>The GUI, framework module, and Celery worker start together. There is no need to
+start Python or Celery separately. Allow the databases time to initialize.</p>
+<ol class="arabic simple" start="4">
+<li><p>Open GEMINI:</p></li>
+</ol>
+<p>Open <code class="docutils literal notranslate"><span class="pre">http://localhost:5101</span></code> (or your configured <code class="docutils literal notranslate"><span class="pre">GEMINI_FRONTEND_PORT</span></code>)
+and log in with <code class="docutils literal notranslate"><span class="pre">GEMINI_ADMIN_EMAIL</span></code> and <code class="docutils literal notranslate"><span class="pre">GEMINI_ADMIN_PASSWORD</span></code> from
+<code class="docutils literal notranslate"><span class="pre">deploy\.env</span></code>.</p>
+<ol class="arabic simple" start="5">
+<li><p>Download models for the AI Chat Assistant:</p></li>
+</ol>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">docker</span> <span class="n">compose</span> <span class="p">-</span><span class="n">-env</span><span class="o">-file</span> <span class="p">.\</span><span class="n">deploy</span><span class="p">\.</span><span class="n">env</span> <span class="o">-f</span> <span class="p">.\</span><span class="n">deploy</span><span class="p">\</span><span class="n">docker-compose-deploy</span><span class="p">.</span><span class="n">yml</span> <span class="n">exec</span> <span class="n">ollama</span> <span class="n">ollama</span> <span class="n">pull</span> <span class="n">llama3</span><span class="p">.</span><span class="n">2</span>
+<span class="n">docker</span> <span class="n">compose</span> <span class="p">-</span><span class="n">-env</span><span class="o">-file</span> <span class="p">.\</span><span class="n">deploy</span><span class="p">\.</span><span class="n">env</span> <span class="o">-f</span> <span class="p">.\</span><span class="n">deploy</span><span class="p">\</span><span class="n">docker-compose-deploy</span><span class="p">.</span><span class="n">yml</span> <span class="n">exec</span> <span class="n">ollama</span> <span class="n">ollama</span> <span class="n">pull</span> <span class="n">snowflake-arctic-embed</span>
+<span class="n">docker</span> <span class="n">compose</span> <span class="p">-</span><span class="n">-env</span><span class="o">-file</span> <span class="p">.\</span><span class="n">deploy</span><span class="p">\.</span><span class="n">env</span> <span class="o">-f</span> <span class="p">.\</span><span class="n">deploy</span><span class="p">\</span><span class="n">docker-compose-deploy</span><span class="p">.</span><span class="n">yml</span> <span class="n">exec</span> <span class="n">ollama</span> <span class="n">ollama</span> <span class="n">pull</span> <span class="n">zongwei</span><span class="p">/</span><span class="n">gemma3-translator</span><span class="p">:</span><span class="n">4b</span>
+</pre></div>
+</div>
+<p>Use the model names configured in your <code class="docutils literal notranslate"><span class="pre">deploy\.env</span></code> if they differ.
+Skip this step if you do not use the AI Chat Assistant.</p>
+</section>
+<section id="build-your-own-image">
+<h2><span class="section-number">2.2.3. </span>Build your own image<a class="headerlink" href="#build-your-own-image" title="Link to this heading"></a></h2>
+<p>To build locally instead of downloading the published GEMINI image:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="p">.\</span><span class="n">deploy</span><span class="p">\</span><span class="n">docker_build_push</span><span class="p">.</span><span class="n">bat</span> <span class="n">-BuildOnly</span>
+<span class="n">docker</span> <span class="n">compose</span> <span class="p">-</span><span class="n">-env</span><span class="o">-file</span> <span class="p">.\</span><span class="n">deploy</span><span class="p">\.</span><span class="n">env</span> <span class="o">-f</span> <span class="p">.\</span><span class="n">deploy</span><span class="p">\</span><span class="n">docker-compose-deploy</span><span class="p">.</span><span class="n">yml</span> <span class="n">up</span> <span class="n">-d</span> <span class="p">-</span><span class="n">-pull</span> <span class="n">never</span>
+</pre></div>
+</div>
+<p>The script tags the same image with the version in <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> and
+<code class="docutils literal notranslate"><span class="pre">latest</span></code>. If you set <code class="docutils literal notranslate"><span class="pre">GEMINI_IMAGE_TAG</span></code>, it must match that version or
+<code class="docutils literal notranslate"><span class="pre">latest</span></code>. Supporting service images must already be downloaded using the
+<code class="docutils literal notranslate"><span class="pre">pull</span></code> command above.</p>
+<p>To build and publish both tags, update the project version for a new release,
+then run:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">docker</span> <span class="n">login</span> <span class="n">ghcr</span><span class="p">.</span><span class="n">io</span> <span class="n">-u</span> <span class="n">YOUR_GITHUB_USERNAME</span>
+<span class="p">.\</span><span class="n">deploy</span><span class="p">\</span><span class="n">docker_build_push</span><span class="p">.</span><span class="n">bat</span>
+</pre></div>
+</div>
+<p>Use a GitHub token with package-publishing permission as the login password.</p>
+</section>
+<section id="manage-the-stack">
+<h2><span class="section-number">2.2.4. </span>Manage the stack<a class="headerlink" href="#manage-the-stack" title="Link to this heading"></a></h2>
+<p>View logs:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">docker</span> <span class="n">compose</span> <span class="p">-</span><span class="n">-env</span><span class="o">-file</span> <span class="p">.\</span><span class="n">deploy</span><span class="p">\.</span><span class="n">env</span> <span class="o">-f</span> <span class="p">.\</span><span class="n">deploy</span><span class="p">\</span><span class="n">docker-compose-deploy</span><span class="p">.</span><span class="n">yml</span> <span class="n">logs</span> <span class="o">-f</span> <span class="n">gemini_gui</span> <span class="n">gemini_celery</span> <span class="n">gemini_module</span>
+</pre></div>
+</div>
+<p>Stop the stack without deleting saved data:</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">docker</span> <span class="n">compose</span> <span class="p">-</span><span class="n">-env</span><span class="o">-file</span> <span class="p">.\</span><span class="n">deploy</span><span class="p">\.</span><span class="n">env</span> <span class="o">-f</span> <span class="p">.\</span><span class="n">deploy</span><span class="p">\</span><span class="n">docker-compose-deploy</span><span class="p">.</span><span class="n">yml</span> <span class="n">down</span>
+</pre></div>
+</div>
+<div class="admonition important">
+<p class="admonition-title">Important</p>
+<p>Do not add <code class="docutils literal notranslate"><span class="pre">-v</span></code> to <code class="docutils literal notranslate"><span class="pre">down</span></code> unless you intend to delete project and database
+data. Database initialization variables only take effect when their volumes
+are first created.</p>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="start_installation_quickstart.html" class="btn btn-neutral float-left" title="2.1. Quick Start (Beginners)" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="start_installation.html" class="btn btn-neutral float-right" title="2.3. Installation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, TNO.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -4,7 +4,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2.2. Installation &mdash; GEMINI Geothermal Digital Twin (72-add-deployment-docker)</title>
+  <title>2.3. Installation &mdash; GEMINI Geothermal Digital Twin (72-add-deployment-docker)</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=19f00094" />
 
@@ -21,8 +21,8 @@
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="2.3. Login Page" href="start_login.html" />
-    <link rel="prev" title="2.1. Quick Start (Beginners)" href="start_installation_quickstart.html" /> 
+    <link rel="next" title="2.4. Login Page" href="start_login.html" />
+    <link rel="prev" title="2.2. Quick Start (Docker)" href="start_installation_docker.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -52,35 +52,36 @@
 <li class="toctree-l1"><a class="reference internal" href="index_about_gemini.html">1. About GEMINI</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="index_getting_started.html">2. Getting started</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="start_installation_quickstart.html">2.1. Quick Start (Beginners)</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">2.2. Installation</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#gemini-suite-setup">2.2.1. GEMINI Suite Setup</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#starting-the-stack">2.2.1.1. Starting the stack</a></li>
+<li class="toctree-l2"><a class="reference internal" href="start_installation_docker.html">2.2. Quick Start (Docker)</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">2.3. Installation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#gemini-suite-setup">2.3.1. GEMINI Suite Setup</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#starting-the-stack">2.3.1.1. Starting the stack</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#local-development-setup">2.2.2. Local Development Setup</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#prerequisites">2.2.2.1. Prerequisites</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#clone-the-repository">2.2.2.2. 1. Clone the repository</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#configure-environment-variables">2.2.2.3. 2. Configure environment variables</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#install-python-dependencies">2.2.2.4. 3. Install Python dependencies</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#start-the-supporting-services-docker">2.2.2.5. 4. Start the supporting services (Docker)</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#run-the-application">2.2.2.6. 5. Run the application</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#configuring-a-plant">2.2.2.7. Configuring a plant</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#running-the-framework-module-populating-time-series-data">2.2.2.8. Running the framework module (populating time-series data)</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#running-tests-linting-and-formatting">2.2.2.9. Running tests, linting and formatting</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#background-workers-celery-flower">2.2.2.10. Background workers (Celery/Flower)</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#troubleshooting">2.2.2.11. Troubleshooting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#local-development-setup">2.3.2. Local Development Setup</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#prerequisites">2.3.2.1. Prerequisites</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#clone-the-repository">2.3.2.2. 1. Clone the repository</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#configure-environment-variables">2.3.2.3. 2. Configure environment variables</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#install-python-dependencies">2.3.2.4. 3. Install Python dependencies</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#start-the-supporting-services-docker">2.3.2.5. 4. Start the supporting services (Docker)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#run-the-application">2.3.2.6. 5. Run the application</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#configuring-a-plant">2.3.2.7. Configuring a plant</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#running-the-framework-module-populating-time-series-data">2.3.2.8. Running the framework module (populating time-series data)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#running-tests-linting-and-formatting">2.3.2.9. Running tests, linting and formatting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#background-workers-celery-flower">2.3.2.10. Background workers (Celery/Flower)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#troubleshooting">2.3.2.11. Troubleshooting</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#chat-assistant-setup">2.2.3. Chat Assistant Setup</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#model-configuration">2.2.3.1. Model configuration</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#recommended-models">2.2.3.2. Recommended Models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#chat-assistant-setup">2.3.3. Chat Assistant Setup</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#model-configuration">2.3.3.1. Model configuration</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#recommended-models">2.3.3.2. Recommended Models</a></li>
 </ul>
 </li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="start_login.html">2.3. Login Page</a></li>
-<li class="toctree-l2"><a class="reference internal" href="start_main_page.html">2.4. Main Page Overview</a></li>
-<li class="toctree-l2"><a class="reference internal" href="start_projects.html">2.5. Projects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="start_login.html">2.4. Login Page</a></li>
+<li class="toctree-l2"><a class="reference internal" href="start_main_page.html">2.5. Main Page Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="start_projects.html">2.6. Projects</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="index_setup.html">3. Set-up</a></li>
@@ -104,7 +105,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="index_getting_started.html"><span class="section-number">2. </span>Getting started</a></li>
-      <li class="breadcrumb-item active"><span class="section-number">2.2. </span>Installation</li>
+      <li class="breadcrumb-item active"><span class="section-number">2.3. </span>Installation</li>
       <li class="wy-breadcrumbs-aside">
             <a href="_sources/start_installation.rst.txt" rel="nofollow"> View page source</a>
       </li>
@@ -115,7 +116,7 @@
            <div itemprop="articleBody">
              
   <section id="installation">
-<h1><span class="section-number">2.2. </span>Installation<a class="headerlink" href="#installation" title="Link to this heading"></a></h1>
+<h1><span class="section-number">2.3. </span>Installation<a class="headerlink" href="#installation" title="Link to this heading"></a></h1>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
 <p>New to GEMINI or just want to try it out quickly? See the <a class="reference internal" href="start_installation_quickstart.html#quickstart-installation"><span class="std std-ref">Quick Start (Beginners)</span></a> page
@@ -123,7 +124,7 @@ for a shorter, beginner-friendly version of these instructions. Come back here f
 on every service, environment variable, and the local development workflow.</p>
 </div>
 <section id="gemini-suite-setup">
-<span id="id1"></span><h2><span class="section-number">2.2.1. </span>GEMINI Suite Setup<a class="headerlink" href="#gemini-suite-setup" title="Link to this heading"></a></h2>
+<span id="id1"></span><h2><span class="section-number">2.3.1. </span>GEMINI Suite Setup<a class="headerlink" href="#gemini-suite-setup" title="Link to this heading"></a></h2>
 <p>GEMINI Digital Twin relies on several supporting services (Grafana, MySQL, InfluxDB, Redis,
 MongoDB, ChromaDB and, optionally, Ollama) that are packaged together in this repository’s
 <code class="docutils literal notranslate"><span class="pre">docker-compose.yml</span></code>. Basic Docker knowledge is recommended – see the official
@@ -180,7 +181,7 @@ Assistant.</p>
 </li>
 </ol>
 <section id="starting-the-stack">
-<h3><span class="section-number">2.2.1.1. </span>Starting the stack<a class="headerlink" href="#starting-the-stack" title="Link to this heading"></a></h3>
+<h3><span class="section-number">2.3.1.1. </span>Starting the stack<a class="headerlink" href="#starting-the-stack" title="Link to this heading"></a></h3>
 <p>Run:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d
 </pre></div>
@@ -189,12 +190,12 @@ Assistant.</p>
 </section>
 </section>
 <section id="local-development-setup">
-<span id="id2"></span><h2><span class="section-number">2.2.2. </span>Local Development Setup<a class="headerlink" href="#local-development-setup" title="Link to this heading"></a></h2>
+<span id="id2"></span><h2><span class="section-number">2.3.2. </span>Local Development Setup<a class="headerlink" href="#local-development-setup" title="Link to this heading"></a></h2>
 <p>Besides running the supporting services with the <code class="docutils literal notranslate"><span class="pre">docker-compose.yml</span></code> described above, the
 GEMINI application itself can be run directly from source for development purposes, using Poetry
 for dependency management.</p>
 <section id="prerequisites">
-<h3><span class="section-number">2.2.2.1. </span>Prerequisites<a class="headerlink" href="#prerequisites" title="Link to this heading"></a></h3>
+<h3><span class="section-number">2.3.2.1. </span>Prerequisites<a class="headerlink" href="#prerequisites" title="Link to this heading"></a></h3>
 <p>Make sure the following tools are installed on your machine before you start:</p>
 <ul class="simple">
 <li><p><strong>Python 3.11</strong> (the project pins <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">=</span> <span class="pre">&quot;^3.11&quot;</span></code> in <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>)</p></li>
@@ -208,14 +209,14 @@ Redis, MongoDB, ChromaDB and Ollama)</p></li>
 by default along with the other supporting services.</p>
 </section>
 <section id="clone-the-repository">
-<h3><span class="section-number">2.2.2.2. </span>1. Clone the repository<a class="headerlink" href="#clone-the-repository" title="Link to this heading"></a></h3>
+<h3><span class="section-number">2.3.2.2. </span>1. Clone the repository<a class="headerlink" href="#clone-the-repository" title="Link to this heading"></a></h3>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/GEMINI-Digital-Twin/gemini-geothermal-suite-open.git
 <span class="nb">cd</span><span class="w"> </span>gemini-geothermal-suite-open
 </pre></div>
 </div>
 </section>
 <section id="configure-environment-variables">
-<h3><span class="section-number">2.2.2.3. </span>2. Configure environment variables<a class="headerlink" href="#configure-environment-variables" title="Link to this heading"></a></h3>
+<h3><span class="section-number">2.3.2.3. </span>2. Configure environment variables<a class="headerlink" href="#configure-environment-variables" title="Link to this heading"></a></h3>
 <p>This repo uses a single <code class="docutils literal notranslate"><span class="pre">.env</span></code> file in the repo root, read both by Docker Compose (via
 <code class="docutils literal notranslate"><span class="pre">env_file:</span></code> in <code class="docutils literal notranslate"><span class="pre">docker-compose.yml</span></code>) and automatically, via <code class="docutils literal notranslate"><span class="pre">python-dotenv</span></code>, by every local
 Python entry point (<code class="docutils literal notranslate"><span class="pre">src/gemini_interface/app.py</span></code>, <code class="docutils literal notranslate"><span class="pre">src/gemini_framework/app.py</span></code>, and the
@@ -254,7 +255,7 @@ Viewer tab won’t work. Never commit your <code class="docutils literal notrans
 <p>See <a class="reference internal" href="#troubleshooting"><span class="std std-ref">Troubleshooting</span></a> for common errors after changing <code class="docutils literal notranslate"><span class="pre">.env</span></code>.</p>
 </section>
 <section id="install-python-dependencies">
-<h3><span class="section-number">2.2.2.4. </span>3. Install Python dependencies<a class="headerlink" href="#install-python-dependencies" title="Link to this heading"></a></h3>
+<h3><span class="section-number">2.3.2.4. </span>3. Install Python dependencies<a class="headerlink" href="#install-python-dependencies" title="Link to this heading"></a></h3>
 <p>The project uses Poetry for dependency management. Convenience scripts are provided under
 <code class="docutils literal notranslate"><span class="pre">ci/windows</span></code> and <code class="docutils literal notranslate"><span class="pre">ci/linux</span></code>.</p>
 <p><strong>Windows:</strong></p>
@@ -275,7 +276,7 @@ poetry<span class="w"> </span>install<span class="w">            </span><span cl
 </div>
 </section>
 <section id="start-the-supporting-services-docker">
-<h3><span class="section-number">2.2.2.5. </span>4. Start the supporting services (Docker)<a class="headerlink" href="#start-the-supporting-services-docker" title="Link to this heading"></a></h3>
+<h3><span class="section-number">2.3.2.5. </span>4. Start the supporting services (Docker)<a class="headerlink" href="#start-the-supporting-services-docker" title="Link to this heading"></a></h3>
 <p>The suite depends on several backing services (Grafana, MySQL, InfluxDB, Redis, MongoDB,
 ChromaDB, and optionally Ollama), defined in <code class="docutils literal notranslate"><span class="pre">docker-compose.yml</span></code>. Start them with:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d
@@ -291,7 +292,7 @@ MongoDB (port 27017, document storage) and ChromaDB (port 8000, vector store for
 assistant).</p>
 </section>
 <section id="run-the-application">
-<h3><span class="section-number">2.2.2.6. </span>5. Run the application<a class="headerlink" href="#run-the-application" title="Link to this heading"></a></h3>
+<h3><span class="section-number">2.3.2.6. </span>5. Run the application<a class="headerlink" href="#run-the-application" title="Link to this heading"></a></h3>
 <p>Start the Flask web interface (entry point is <code class="docutils literal notranslate"><span class="pre">src/gemini_interface/app.py</span></code>):</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>poetry<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>src/gemini_interface/app.py
 </pre></div>
@@ -312,7 +313,7 @@ Grafana from the Timeseries Viewer” below for why this matters.</p>
 <p>Log in using the <code class="docutils literal notranslate"><span class="pre">GEMINI_ADMIN_EMAIL</span></code> / <code class="docutils literal notranslate"><span class="pre">GEMINI_ADMIN_PASSWORD</span></code> configured in your <code class="docutils literal notranslate"><span class="pre">.env</span></code>
 file.</p>
 <section id="accessing-grafana-from-the-timeseries-viewer">
-<h4><span class="section-number">2.2.2.6.1. </span>Accessing Grafana from the Timeseries Viewer<a class="headerlink" href="#accessing-grafana-from-the-timeseries-viewer" title="Link to this heading"></a></h4>
+<h4><span class="section-number">2.3.2.6.1. </span>Accessing Grafana from the Timeseries Viewer<a class="headerlink" href="#accessing-grafana-from-the-timeseries-viewer" title="Link to this heading"></a></h4>
 <p>The Timeseries Viewer tab embeds Grafana in an iframe pointing at <code class="docutils literal notranslate"><span class="pre">GRAFANA_URL</span></code>. Two things
 are required for this to work correctly:</p>
 <ol class="arabic simple">
@@ -330,7 +331,7 @@ adding the InfluxDB data source in Grafana’s UI (<code class="docutils literal
 </section>
 </section>
 <section id="configuring-a-plant">
-<h3><span class="section-number">2.2.2.7. </span>Configuring a plant<a class="headerlink" href="#configuring-a-plant" title="Link to this heading"></a></h3>
+<h3><span class="section-number">2.3.2.7. </span>Configuring a plant<a class="headerlink" href="#configuring-a-plant" title="Link to this heading"></a></h3>
 <p>Plant-specific configuration lives under <code class="docutils literal notranslate"><span class="pre">gemini-project/</span></code>. Each plant is a folder containing a
 <code class="docutils literal notranslate"><span class="pre">plant.conf</span></code> file and <code class="docutils literal notranslate"><span class="pre">.param</span></code> files describing individual assets (reservoir, wells, pumps,
 heat exchangers, filters, degassers, etc.), plus a <code class="docutils literal notranslate"><span class="pre">diagram.json</span></code> describing the plant topology.
@@ -339,7 +340,7 @@ new plant. Set <code class="docutils literal notranslate"><span class="pre">GEMI
 <code class="docutils literal notranslate"><span class="pre">geothermal_example</span></code>).</p>
 </section>
 <section id="running-the-framework-module-populating-time-series-data">
-<h3><span class="section-number">2.2.2.8. </span>Running the framework module (populating time-series data)<a class="headerlink" href="#running-the-framework-module-populating-time-series-data" title="Link to this heading"></a></h3>
+<h3><span class="section-number">2.3.2.8. </span>Running the framework module (populating time-series data)<a class="headerlink" href="#running-the-framework-module-populating-time-series-data" title="Link to this heading"></a></h3>
 <p>The Flask app (<code class="docutils literal notranslate"><span class="pre">gemini_interface</span></code>) alone lets you log in and browse the UI, but the Timeseries
 Viewer/dashboards stay empty until the <strong>framework</strong> module (<code class="docutils literal notranslate"><span class="pre">gemini_framework</span></code>) has processed
 plant data into InfluxDB. It reads raw data for the configured <code class="docutils literal notranslate"><span class="pre">GEMINI_PLANT</span></code>, runs the physics
@@ -357,7 +358,7 @@ already running:</p>
 </div>
 </section>
 <section id="running-tests-linting-and-formatting">
-<h3><span class="section-number">2.2.2.9. </span>Running tests, linting and formatting<a class="headerlink" href="#running-tests-linting-and-formatting" title="Link to this heading"></a></h3>
+<h3><span class="section-number">2.3.2.9. </span>Running tests, linting and formatting<a class="headerlink" href="#running-tests-linting-and-formatting" title="Link to this heading"></a></h3>
 <p><strong>Tests</strong> (pytest with coverage):</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>poetry<span class="w"> </span>run<span class="w"> </span>pytest<span class="w"> </span>-v<span class="w"> </span>--cov<span class="w"> </span>-p<span class="w"> </span>no:faulthandler
 <span class="c1"># or</span>
@@ -378,7 +379,7 @@ bash<span class="w"> </span>ci/linux/run_test.sh<span class="w">      </span><sp
 </div>
 </section>
 <section id="background-workers-celery-flower">
-<h3><span class="section-number">2.2.2.10. </span>Background workers (Celery/Flower)<a class="headerlink" href="#background-workers-celery-flower" title="Link to this heading"></a></h3>
+<h3><span class="section-number">2.3.2.10. </span>Background workers (Celery/Flower)<a class="headerlink" href="#background-workers-celery-flower" title="Link to this heading"></a></h3>
 <p>Celery is <strong>required</strong> for most interactive analysis tabs – ESP analysis, production well
 performance (VLP/IPR), injection well monitoring (Hall integral, skin lines), well integrity
 monitoring (caliper log processing, corrosion prediction/optimization/forecasting), and the AI
@@ -402,7 +403,7 @@ settings, and Timeseries Viewer without using those analysis features.</p>
 </div>
 </section>
 <section id="troubleshooting">
-<span id="id3"></span><h3><span class="section-number">2.2.2.11. </span>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading"></a></h3>
+<span id="id3"></span><h3><span class="section-number">2.3.2.11. </span>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading"></a></h3>
 <dl>
 <dt><strong>“Unknown database ‘None’” (MySQL / SQLAlchemy) when running the app</strong></dt><dd><p><code class="docutils literal notranslate"><span class="pre">MYSQL_DATABASE</span></code> is blank in <code class="docutils literal notranslate"><span class="pre">.env</span></code>. It’s read by both the <code class="docutils literal notranslate"><span class="pre">mysqldb</span></code> container (to
 create the database) and the app (to build its connection string). Fill it in, then reset the
@@ -441,7 +442,7 @@ hostname rules under “Configure environment variables” above.</p>
 </section>
 </section>
 <section id="chat-assistant-setup">
-<span id="id4"></span><h2><span class="section-number">2.2.3. </span>Chat Assistant Setup<a class="headerlink" href="#chat-assistant-setup" title="Link to this heading"></a></h2>
+<span id="id4"></span><h2><span class="section-number">2.3.3. </span>Chat Assistant Setup<a class="headerlink" href="#chat-assistant-setup" title="Link to this heading"></a></h2>
 <p>The Chat Assistant setup is mostly automatic. The Ollama service is hosted in
 the optional Docker container named <code class="docutils literal notranslate"><span class="pre">ollama</span></code>. Start this container before
 using the RAG pipeline, for example by running:</p>
@@ -468,7 +469,7 @@ container, for example:</p>
 <p>Replace <code class="docutils literal notranslate"><span class="pre">llama3.2</span></code> with the model you want to install. Only Ollama-supported
 models can be used by the Chat Assistant.</p>
 <section id="model-configuration">
-<h3><span class="section-number">2.2.3.1. </span>Model configuration<a class="headerlink" href="#model-configuration" title="Link to this heading"></a></h3>
+<h3><span class="section-number">2.3.3.1. </span>Model configuration<a class="headerlink" href="#model-configuration" title="Link to this heading"></a></h3>
 <p>The full RAG pipeline needs three models: an LLM for response generation, an
 embedding model, and an LLM for translation. These models are configured in the
 <code class="docutils literal notranslate"><span class="pre">.env</span></code> file with the following parameters:</p>
@@ -487,7 +488,7 @@ non-English documents before embedding and generation.</p>
 </div>
 </section>
 <section id="recommended-models">
-<h3><span class="section-number">2.2.3.2. </span>Recommended Models<a class="headerlink" href="#recommended-models" title="Link to this heading"></a></h3>
+<h3><span class="section-number">2.3.3.2. </span>Recommended Models<a class="headerlink" href="#recommended-models" title="Link to this heading"></a></h3>
 <p>The following models were validated during development and are recommended:</p>
 <p><strong>Response Generation Models (LLM_MODEL_VERSION)</strong></p>
 <ul class="simple">
@@ -516,8 +517,8 @@ embedded and used for response generation.</p></li>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="start_installation_quickstart.html" class="btn btn-neutral float-left" title="2.1. Quick Start (Beginners)" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="start_login.html" class="btn btn-neutral float-right" title="2.3. Login Page" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="start_installation_docker.html" class="btn btn-neutral float-left" title="2.2. Quick Start (Docker)" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="start_login.html" class="btn btn-neutral float-right" title="2.4. Login Page" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
