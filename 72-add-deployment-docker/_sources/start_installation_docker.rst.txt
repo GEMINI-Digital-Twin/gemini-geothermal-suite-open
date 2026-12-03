@@ -4,7 +4,8 @@ Quick Start (Docker)
 ====================
 
 Run the complete GEMINI stack in Docker: the GUI, framework module, Celery worker,
-and supporting services. No local Python or Poetry installation is needed.
+and supporting services. No local Python or Poetry installation is needed when
+using the published image.
 
 Minimum requirements
 --------------------
@@ -123,7 +124,10 @@ Skip this step if you do not use the AI Chat Assistant.
 Build your own image
 --------------------
 
-To build locally instead of downloading the published GEMINI image:
+To build locally instead of downloading the published GEMINI image, install
+Python 3.11 and Poetry first. Install dependencies once with ``poetry install``.
+The batch script calls ``ci\windows\run_documentation.bat`` before building the
+image and includes the generated HTML. If documentation fails, the build stops.
 
 .. code-block:: powershell
 
