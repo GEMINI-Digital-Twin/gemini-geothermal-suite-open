@@ -1,33 +1,43 @@
-FROM python:3.11
+FROM python:3.11-slim-bookworm AS builder
 
-RUN /usr/local/bin/python3.11 -m pip install --upgrade pip
+ENV POETRY_VIRTUALENVS_IN_PROJECT=true \
+    POETRY_NO_INTERACTION=1 \
+    PIP_NO_CACHE_DIR=1
 
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends build-essential \
+    && rm -rf /var/lib/apt/lists/*
+RUN pip install poetry==2.4.1
+WORKDIR /opt/gemini-suite
+# Use a local lock file when available; Poetry resolves one on a fresh checkout.
+COPY pyproject.toml poetry.lock* ./
+RUN poetry install --only main --no-root --no-ansi
 
-RUN mkdir -p /opt/gemini-suite
-RUN mkdir -p /opt/gemini-suite/gemini-project
+FROM python:3.11-slim-bookworm
 
-COPY ./pyproject.toml /opt/gemini-suite
+ARG GEMINI_VERSION=unknown
+LABEL org.opencontainers.image.version="${GEMINI_VERSION}" \
+    org.opencontainers.image.source="https://github.com/GEMINI-Digital-Twin/gemini-geothermal-suite-open"
+
+ENV GEMINI_PROJECT_FOLDER=/opt/gemini-suite/gemini-project \
+    GEMINI_DOCUMENTATION_FOLDER=/opt/gemini-suite/src/gemini_documentation \
+    PYTHONPATH=/opt/gemini-suite/src \
+    PATH=/opt/gemini-suite/.venv/bin:$PATH \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /opt/gemini-suite
-RUN pip install poetry==1.8.3
-RUN poetry export -f requirements.txt --output requirements.txt
-RUN pip install -r requirements.txt
+COPY --from=builder /opt/gemini-suite/.venv ./.venv
+COPY src ./src
+COPY gemini-project/_template ./gemini-project/_template
+COPY gemini-project/geothermal_example ./gemini-project/geothermal_example
+COPY deploy/runscript.sh ./runscript.sh
+RUN sed -i 's/\r$//' runscript.sh && chmod 755 runscript.sh
 
-COPY ./src /opt/gemini-suite/src
-COPY ./gemini-project/_template /opt/gemini-suite/gemini-project/_template
-COPY ./gemini-project/geothermal_example /opt/gemini-suite/gemini-project/geothermal_example
-
-ENV GEMINI_PROJECT_FOLDER=/opt/gemini-suite/gemini-project
-ENV GEMINI_DOCUMENTATION_FOLDER=/opt/gemini-suite/src/gemini_documentation
-ENV PYTHONPATH "${PYTHONPATH}:/opt/gemini-suite/src"
-
-WORKDIR /opt/gemini-suite
-
-RUN apt-get -y update
-RUN apt-get -y install git
-
-COPY ./runscript.sh /opt/gemini-suite
-
-RUN chmod -R 777 /opt/gemini-suite/gemini-project
-
-CMD ["./runscript.sh"]
+USER root
+EXPOSE 5101
+ENTRYPOINT ["/opt/gemini-suite/runscript.sh"]

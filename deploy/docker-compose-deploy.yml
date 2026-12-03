@@ -3,7 +3,8 @@ networks:
 
 services:
       gemini_module:
-          image: ghcr.io/gemini-digital-twin/gemini-geothermal-suite-open:latest
+          image: ghcr.io/gemini-digital-twin/gemini-geothermal-suite-open:${GEMINI_IMAGE_TAG:-latest}
+          user: "0:0"
           env_file:
               - .env
           environment:
@@ -18,9 +19,10 @@ services:
 
 
       gemini_gui:
-          image: ghcr.io/gemini-digital-twin/gemini-geothermal-suite-open:latest
+          image: ghcr.io/gemini-digital-twin/gemini-geothermal-suite-open:${GEMINI_IMAGE_TAG:-latest}
+          user: "0:0"
           ports:
-              - 5101:5101
+              - "${GEMINI_FRONTEND_PORT:-5101}:${GEMINI_FRONTEND_PORT:-5101}"
           env_file:
               - .env
           environment:
@@ -39,7 +41,8 @@ services:
               - gemini
 
       gemini_celery:
-          image: ghcr.io/gemini-digital-twin/gemini-geothermal-suite-open:latest
+          image: ghcr.io/gemini-digital-twin/gemini-geothermal-suite-open:${GEMINI_IMAGE_TAG:-latest}
+          user: "0:0"
           env_file:
               - .env
           environment:
@@ -140,6 +143,8 @@ services:
           - ollama_data:/root/.ollama
         restart: unless-stopped
         command: serve
+        networks:
+          - gemini
 
 volumes:
   mysqldb_data-storage:
