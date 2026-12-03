@@ -8,6 +8,10 @@ the framework/models, the Celery-backed analysis tabs, report upload/download, a
 Assistant -- see :ref:`gemini-suite-setup` for full detail on every service and environment
 variable.
 
+.. tip::
+   To run everything in Docker without installing Python or Poetry locally,
+   follow :ref:`docker-installation`.
+
 Minimum requirements
 ----------------------
 
@@ -155,4 +159,3 @@ Need more?
 * Every service, environment variable, hostname rules, optional features (reports, AI Chat
   Assistant), and troubleshooting: :ref:`gemini-suite-setup` (see also :ref:`troubleshooting`)
 * Local development workflow (tests, linting, docs): :ref:`local-development-setup`
-

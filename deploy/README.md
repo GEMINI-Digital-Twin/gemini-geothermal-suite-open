@@ -3,6 +3,9 @@
 Requirements: Docker Desktop running Linux containers, Docker Compose v2, and
 Windows. Run these commands from the repository root.
 
+For a complete configuration example, see the
+[Docker quick start](../src/gemini_documentation/source/start_installation_docker.rst).
+
 ## Build locally
 
 ```powershell
@@ -26,17 +29,17 @@ the version in `pyproject.toml` before publishing a new release.
 
 ## Configure and run
 
-If you do not already have `.env`, create it and fill in the required values:
+If you do not already have `deploy\.env`, create it and fill in the required values:
 
 ```powershell
-Copy-Item .env.template .env
+Copy-Item .env.template .\deploy\.env
 ```
 
 Use Docker service hostnames instead of `localhost` for application connections:
 `mysqldb`, `influxdb`, `redis`, `mongodb`, `chromadb`, and `ollama`. Leave
 `GEMINI_PROJECT_FOLDER` unset to use the shared container folder.
 
-To select a release, add this to `.env`; omit it to use `latest`:
+To select a release, add this to `deploy\.env`; omit it to use `latest`:
 
 ```dotenv
 GEMINI_IMAGE_TAG=1.0.5
@@ -45,14 +48,14 @@ GEMINI_IMAGE_TAG=1.0.5
 Download and start the published stack:
 
 ```powershell
-docker compose --env-file .env -f .\deploy\docker-compose-deploy.yml pull
-docker compose --env-file .env -f .\deploy\docker-compose-deploy.yml up -d
+docker compose --env-file .\deploy\.env -f .\deploy\docker-compose-deploy.yml pull
+docker compose --env-file .\deploy\.env -f .\deploy\docker-compose-deploy.yml up -d
 ```
 
 Or run your locally built image without downloading it:
 
 ```powershell
-docker compose --env-file .env -f .\deploy\docker-compose-deploy.yml up -d --pull never
+docker compose --env-file .\deploy\.env -f .\deploy\docker-compose-deploy.yml up -d --pull never
 ```
 
 Open `http://localhost:5101` (or your configured frontend port).
