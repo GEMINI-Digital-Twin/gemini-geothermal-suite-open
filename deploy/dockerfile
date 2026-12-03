@@ -1,0 +1,33 @@
+FROM python:3.11
+
+RUN /usr/local/bin/python3.11 -m pip install --upgrade pip
+
+
+RUN mkdir -p /opt/gemini-suite
+RUN mkdir -p /opt/gemini-suite/gemini-project
+
+COPY ./pyproject.toml /opt/gemini-suite
+
+WORKDIR /opt/gemini-suite
+RUN pip install poetry==1.8.3
+RUN poetry export -f requirements.txt --output requirements.txt
+RUN pip install -r requirements.txt
+
+COPY ./src /opt/gemini-suite/src
+COPY ./gemini-project/_template /opt/gemini-suite/gemini-project/_template
+COPY ./gemini-project/geothermal_example /opt/gemini-suite/gemini-project/geothermal_example
+
+ENV GEMINI_PROJECT_FOLDER=/opt/gemini-suite/gemini-project
+ENV GEMINI_DOCUMENTATION_FOLDER=/opt/gemini-suite/src/gemini_documentation
+ENV PYTHONPATH "${PYTHONPATH}:/opt/gemini-suite/src"
+
+WORKDIR /opt/gemini-suite
+
+RUN apt-get -y update
+RUN apt-get -y install git
+
+COPY ./runscript.sh /opt/gemini-suite
+
+RUN chmod -R 777 /opt/gemini-suite/gemini-project
+
+CMD ["./runscript.sh"]
