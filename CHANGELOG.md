@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.5] - 2026-12-03
+### Added
+- deployment script to docker
+
+
 ## [1.0.4] - 2026-11-19
 ### Added
 - Data Management sample CSV download with headers from the loaded plant's measured tags and one month of daily rows filled with random example numbers.

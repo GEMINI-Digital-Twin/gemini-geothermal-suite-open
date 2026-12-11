@@ -48,6 +48,13 @@ Convenience scripts for installing dependencies, running the app/framework modul
 tests, linting, formatting, and docs builds are provided under `ci/windows` and `ci/linux`. See
 [CONTRIBUTING.md](./CONTRIBUTING.md) for the full workflow.
 
+## Docker image build and deployment
+
+See [deploy/README.md](./deploy/README.md) for building and publishing the image,
+and deploying a specific version or `latest`.
+On Windows, `.\deploy\docker_build_push.bat -BuildOnly` builds locally;
+omit `-BuildOnly` to publish both the project-version tag and `latest`.
+
 ## Repository structure
 
 - `src/gemini_framework` - framework/runtime logic (physics model modules, database connectors)

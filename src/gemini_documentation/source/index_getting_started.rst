@@ -12,6 +12,7 @@ installation, authentication, the main interface, and project management.
     :caption: Getting started pages
 
     start_installation_quickstart
+    start_installation_docker
     start_installation
     start_login
     start_main_page
