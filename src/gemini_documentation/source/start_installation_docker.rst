@@ -79,7 +79,7 @@ URLs still use ``localhost``.
    OLLAMA_GUI_PORT=11434
    OLLAMA_HOST=0.0.0.0:11434
 
-   GRAFANA_URL=http://localhost:3000
+   GRAFANA_URL=http://grafana:3000
    GF_SERVER_ROOT_URL=http://localhost:5101/grafana/
    GF_SERVER_SERVE_FROM_SUB_PATH=true
    GF_SECURITY_ALLOW_EMBEDDING=true
