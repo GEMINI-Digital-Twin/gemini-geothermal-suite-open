@@ -1,0 +1,50 @@
+{
+    "id": "",
+    "name": "",
+    "parameters": {
+        "property": {
+            "storage_height": [
+                3
+            ],
+            "storage_initial_temperature": [
+                40
+            ],
+            "storage_n_layers": [
+                10
+            ],
+            "storage_volume": [
+                10000
+            ]
+        },
+        "timestamps": [
+            "2020-01-01 00:00:00"
+        ]
+    },
+    "tagnames": {
+        "calculated": {
+            "storage_stored_energy": [
+                ""
+            ]
+        },
+        "filtered": {
+            "storage_bottom_temperature": [
+                ""
+            ],
+            "storage_top_temperature": [
+                ""
+            ]
+        },
+        "measured": {
+            "storage_bottom_temperature": [
+                ""
+            ],
+            "storage_top_temperature": [
+                ""
+            ]
+        },
+        "timestamps": [
+            "2020-01-01 00:00:00"
+        ]
+    },
+    "type": "storage"
+}

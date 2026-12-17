@@ -1,0 +1,62 @@
+{
+    "id": "",
+    "name": "",
+    "parameters": {
+        "property": {
+            "cooldemand_design_power": [
+                3000
+            ],
+            "cooldemand_max_supply_temperature": [
+                10
+            ]
+        },
+        "timestamps": [
+            "2020-01-01 00:00:00"
+        ]
+    },
+    "tagnames": {
+        "calculated": {
+            "cooldemand_thermal_power": [
+                ""
+            ]
+        },
+        "filtered": {
+            "cooldemand_flow": [
+                ""
+            ],
+            "cooldemand_power": [
+                ""
+            ],
+            "cooldemand_pump_power": [
+                ""
+            ],
+            "cooldemand_return_temperature": [
+                ""
+            ],
+            "cooldemand_supply_temperature": [
+                ""
+            ]
+        },
+        "measured": {
+            "cooldemand_flow": [
+                ""
+            ],
+            "cooldemand_power": [
+                ""
+            ],
+            "cooldemand_pump_power": [
+                ""
+            ],
+            "cooldemand_return_temperature": [
+                ""
+            ],
+            "cooldemand_supply_temperature": [
+                ""
+            ]
+        },
+        "timestamps": [
+            "2020-01-01 00:00:00"
+        ]
+    },
+    "type": "cooling_demand"
+}

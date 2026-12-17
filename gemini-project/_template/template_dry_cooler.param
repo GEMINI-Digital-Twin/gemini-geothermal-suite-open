@@ -1,0 +1,80 @@
+{
+    "id": "",
+    "name": "",
+    "parameters": {
+        "property": {
+            "drycooler_design_air_temperature": [
+                26.8
+            ],
+            "drycooler_design_glycol_in": [
+                42
+            ],
+            "drycooler_design_glycol_out": [
+                35
+            ],
+            "drycooler_unit_capacity": [
+                700
+            ]
+        },
+        "timestamps": [
+            "2020-01-01 00:00:00"
+        ]
+    },
+    "tagnames": {
+        "calculated": {
+            "drycooler_thermal_power": [
+                ""
+            ]
+        },
+        "filtered": {
+            "drycooler_air_temperature": [
+                ""
+            ],
+            "drycooler_fan_signal": [
+                ""
+            ],
+            "drycooler_flow": [
+                ""
+            ],
+            "drycooler_inlet_temperature": [
+                ""
+            ],
+            "drycooler_outlet_temperature": [
+                ""
+            ],
+            "drycooler_power": [
+                ""
+            ],
+            "drycooler_pump_power": [
+                ""
+            ]
+        },
+        "measured": {
+            "drycooler_air_temperature": [
+                ""
+            ],
+            "drycooler_fan_signal": [
+                ""
+            ],
+            "drycooler_flow": [
+                ""
+            ],
+            "drycooler_inlet_temperature": [
+                ""
+            ],
+            "drycooler_outlet_temperature": [
+                ""
+            ],
+            "drycooler_power": [
+                ""
+            ],
+            "drycooler_pump_power": [
+                ""
+            ]
+        },
+        "timestamps": [
+            "2020-01-01 00:00:00"
+        ]
+    },
+    "type": "dry_cooler"
+}

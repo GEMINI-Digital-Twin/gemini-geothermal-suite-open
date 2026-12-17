@@ -22,7 +22,9 @@
 <div class="col-lg-12">
     <div class="panel panel-default">
         <div class="panel-body">
-            <div id="mybuilder" class="jumbotron"></div>
+            <div id="mybuilder-scroll" style="overflow: auto; height: 75vh; border: 1px solid #ddd;">
+                <div id="mybuilder" class="jumbotron" style="margin: 0; padding: 0;"></div>
+            </div>
         </div>
     </div>
 </div>
@@ -55,6 +57,20 @@
         style="width:150px; height:100px">
     <input type="button" id="chp" value="CHP" onclick="addCHP();" class="btn btn-default btn-sm"
         style="width:150px; height:100px">
+    <input type="button" id="borehole_hex" value="Borehole HEX" onclick="addBoreholeHex();"
+        class="btn btn-default btn-sm" style="width:150px; height:100px">
+    <input type="button" id="splitter" value="Splitter" onclick="addSplitter();" class="btn btn-default btn-sm"
+        style="width:150px; height:100px">
+    <input type="button" id="mixer" value="Mixer" onclick="addMixer();" class="btn btn-default btn-sm"
+        style="width:150px; height:100px">
+    <input type="button" id="dry_cooler" value="Dry Cooler" onclick="addDryCooler();" class="btn btn-default btn-sm"
+        style="width:150px; height:100px">
+    <input type="button" id="storage" value="Storage" onclick="addStorage();"
+        class="btn btn-default btn-sm" style="width:150px; height:100px">
+    <input type="button" id="heat_pump_dual" value="Heat Pump (dual mode)" onclick="addHeatPumpDual();"
+        class="btn btn-default btn-sm" style="width:150px; height:100px">
+    <input type="button" id="cooling_demand" value="Cooling Demand" onclick="addCoolingDemand();"
+        class="btn btn-default btn-sm" style="width:150px; height:100px">
     <input type="button" id="node" value="Mixing Node" onclick="addNode();" class="btn btn-default btn-sm"
         style="width:150px; height:100px">
 
@@ -112,6 +128,7 @@
                             data-target="#myParametersTimestampsModal" />
                         <input type="button" value="Delete" class="btn btn-default" onclick="delete_parameters_timestamps();" />    
                         <br><br>
+                        <div id="generic-component-properties"></div>
                         <table class="table" id="table-component-properties-reservoir">
                             <tr>
                                 <td><span style="color: black">Reservoir Pressure [bar]</span></td>
@@ -337,11 +354,19 @@
                                 <td><span style="color: black">Efficiency [%]</span></td>
                                 <td><input style="width:200px; height:30px" id="gasboiler_efficiency" value=""></td>
                             </tr>
+                            <tr>
+                                <td><span style="color: black">Thermal capacity [kW]</span></td>
+                                <td><input style="width:200px; height:30px" id="gasboiler_capacity" value=""></td>
+                            </tr>
                         </table>
                         <table class="table" id="table-component-properties-eboiler">
                             <tr>
                                 <td><span style="color: black">Efficiency [%]</span></td>
                                 <td><input style="width:200px; height:30px" id="eboiler_efficiency" value=""></td>
+                            </tr>
+                            <tr>
+                                <td><span style="color: black">Thermal capacity [kW]</span></td>
+                                <td><input style="width:200px; height:30px" id="eboiler_capacity" value=""></td>
                             </tr>
                         </table>
                         <table class="table" id="table-component-properties-chp">
@@ -381,6 +406,7 @@
                         <input type="button" value="Delete" class="btn btn-default" onclick="delete_tagnames_timestamps();" />    
                         <br><br>
                         <label>Measured:</label>
+                        <div id="generic-component-tagnames"></div>
                         <table class="table" id="table-tagnames-measured-injectionwell">
                             <tr>
                                 <td><span style="color: black">Wellhead pressure [bar]</span></td>
@@ -783,6 +809,14 @@
                                 <td><input style="width:300px" id="gasboiler_heat_pipe_outlet_temperature" value="">
                                 </td>
                             </tr>
+                            <tr>
+                                <td><span style="color: black">Heat power [kW]</span></td>
+                                <td><input style="width:300px" id="gasboiler_heat_power" value=""></td>
+                            </tr>
+                            <tr>
+                                <td><span style="color: black">Pump power [kW]</span></td>
+                                <td><input style="width:300px" id="gasboiler_pump_power" value=""></td>
+                            </tr>
                         </table>
                         <table class="table" id="table-tagnames-measured-eboiler">
                             <tr>
@@ -808,6 +842,14 @@
                             <tr>
                                 <td><span style="color: black">Heatpipe outlet temperature [C]</span></td>
                                 <td><input style="width:300px" id="eboiler_heat_pipe_outlet_temperature" value=""></td>
+                            </tr>
+                            <tr>
+                                <td><span style="color: black">Heat power [kW]</span></td>
+                                <td><input style="width:300px" id="eboiler_heat_power" value=""></td>
+                            </tr>
+                            <tr>
+                                <td><span style="color: black">Pump power [kW]</span></td>
+                                <td><input style="width:300px" id="eboiler_pump_power" value=""></td>
                             </tr>
                         </table>
                     </div>

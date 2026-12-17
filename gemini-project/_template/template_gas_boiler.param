@@ -3,6 +3,9 @@
     "name": "",
     "parameters": {
         "property": {
+            "gasboiler_capacity": [
+                0
+            ],
             "gasboiler_efficiency": [
                 0
             ]
@@ -32,6 +35,12 @@
             ],
             "gasboiler_inlet_gas_flow": [
                 ""
+            ],
+            "gasboiler_heat_power": [
+                ""
+            ],
+            "gasboiler_pump_power": [
+                ""
             ]
         },
         "measured": {
@@ -45,6 +54,12 @@
                 ""
             ],
             "gasboiler_inlet_gas_flow": [
+                ""
+            ],
+            "gasboiler_heat_power": [
+                ""
+            ],
+            "gasboiler_pump_power": [
                 ""
             ]
         },

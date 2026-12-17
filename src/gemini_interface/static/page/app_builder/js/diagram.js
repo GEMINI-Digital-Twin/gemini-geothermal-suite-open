@@ -5,8 +5,8 @@ var graph = new joint.dia.Graph({});
 var paper = new joint.dia.Paper({
     el: document.getElementById('mybuilder'),
     model: graph,
-    width: window.innerWeight,
-    height: 600,
+    width: document.getElementById('mybuilder-scroll').clientWidth,
+    height: document.getElementById('mybuilder-scroll').clientHeight,
     gridSize: 10,
     drawGrid: true,
     defaultLink: new joint.shapes.devs.Link({
@@ -31,14 +31,28 @@ paper.options.defaultRouter = {
 paper.options.defaultConnector = { name: "jumpover", size: 10 };
 
 // ZOOOM
+// The paper grows with the diagram (never smaller than the visible window), so the scrollbars always cover the content
+function fit_paper() {
+    var box = document.getElementById('mybuilder-scroll')
+    paper.fitToContent({
+        padding: 200,
+        minWidth: box.clientWidth,
+        minHeight: box.clientHeight,
+        allowNewOrigin: false
+    })
+}
+graph.on('add remove reset change:position', fit_paper)
+window.addEventListener('resize', fit_paper)
+
 graphScale = 1
 paper.on('blank:mousewheel', function (evt, x, y, delta) {
     if (delta > 0) {
         graphScale = graphScale + 0.1
     } else {
-        graphScale = graphScale - 0.1
+        graphScale = Math.max(0.2, graphScale - 0.1)
     }
     paper.scale(graphScale)
+    fit_paper()
 });
 
 
@@ -77,8 +91,8 @@ function show_parameter_modal(){
 
 
 $('.jumbotron').on('contextmenu', function(e) {
-    var top = e.pageY - 1000;
-    var left = e.pageX - 400;
+    var top = e.clientY;
+    var left = e.clientX;
 
     if (selected_element==''){
         display = "none"
@@ -86,8 +100,10 @@ $('.jumbotron').on('contextmenu', function(e) {
         display = "block"
     }
 
+    // fixed position puts the menu next to the cursor regardless of page scroll or builder scroll
     $("#context-menu").css({
       display: display,
+      position: "fixed",
       top: top,
       left: left
     }).addClass("show");
