@@ -55,3 +55,36 @@ class TestSplitter(unittest.TestCase):
         y = splitter.get_output()
 
         self.assertAlmostEqual(y["output_0"], TOTAL_FLOW)
+
+    def test_split_fractions_input_overrides_parameter_per_step(self):
+        """Test u["split_fractions"] overrides the parameter default for that step."""
+        splitter = Splitter()
+        splitter.update_parameters({"split_fractions": [0.5, 0.5]})
+        u = {"input": TOTAL_FLOW, "split_fractions": [0.9, 0.1]}
+        splitter.calculate_output(u)
+        y = splitter.get_output()
+
+        self.assertAlmostEqual(y["output_0"], TOTAL_FLOW * 0.9)
+        self.assertAlmostEqual(y["output_1"], TOTAL_FLOW * 0.1)
+
+    def test_temperature_in_passes_through_to_every_branch_unchanged(self):
+        """Test temperature_in is echoed, unchanged, to every temperature_out_i."""
+        splitter = Splitter()
+        splitter.update_parameters({"split_fractions": [0.6, 0.3, 0.1]})
+        u = {"input": TOTAL_FLOW, "temperature_in": 42.0}
+        splitter.calculate_output(u)
+        y = splitter.get_output()
+
+        self.assertAlmostEqual(y["temperature_out_0"], 42.0)
+        self.assertAlmostEqual(y["temperature_out_1"], 42.0)
+        self.assertAlmostEqual(y["temperature_out_2"], 42.0)
+
+    def test_temperature_out_absent_when_temperature_in_not_given(self):
+        """Test no temperature_out_* keys are produced without temperature_in (back-compat)."""
+        splitter = Splitter()
+        u = {"input": TOTAL_FLOW}
+        splitter.calculate_output(u)
+        y = splitter.get_output()
+
+        self.assertNotIn("temperature_out_0", y)
+        self.assertNotIn("temperature_out_1", y)
