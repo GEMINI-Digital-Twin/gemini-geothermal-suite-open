@@ -11,6 +11,7 @@ Project JSON schema
       },
       "boundary_inputs": [
         {"component": "<name>", "key": "<key>", "value": <any>},
+        {"component": "<name>", "key": "<key>", "time_series": [<v0>, <v1>, ...]},
         ...
       ],
       "connections": [
@@ -33,7 +34,11 @@ between the same predecessor/successor via ``ports`` (a list of
 compact way to write several ordinary connections between the same two
 components without repeating their names. ``boundary_inputs`` set fixed
 input values that are not produced by any other component's output
-(e.g. ambient temperature, a fixed setpoint).
+(e.g. ambient temperature, a fixed setpoint). A boundary input entry may
+give either a single ``value`` (applied for the whole run) or a
+``time_series`` list of per-timestep values (one value per entry in the
+``time_vector`` passed to :meth:`~gemini_simulator.solver.Solver.run`;
+the last value is reused if the run has more timesteps than the series).
 
 This keeps plant topology entirely data-driven: different plants are
 just different JSON files, and a future diagram/GUI builder can emit
@@ -83,7 +88,10 @@ def build_project(project):
     solver = Solver(components)
 
     for entry in project.get("boundary_inputs", []):
-        solver.set_boundary_input(entry["component"], entry["key"], entry["value"])
+        if "time_series" in entry:
+            solver.set_boundary_input_series(entry["component"], entry["key"], entry["time_series"])
+        else:
+            solver.set_boundary_input(entry["component"], entry["key"], entry["value"])
 
     for entry in project.get("connections", []):
         if "ports" in entry:

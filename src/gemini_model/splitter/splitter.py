@@ -52,7 +52,12 @@ class Splitter(StaticModel):
         using ``u["split_fractions"]`` if given (a per-timestep override,
         e.g. from a ``boundary_inputs`` time series), otherwise the
         ``split_fractions`` parameter. Fractions must sum to 1 (within a
-        small tolerance).
+        small tolerance). If ``u["temperature_in"]`` is also given, it is
+        passed through unchanged to ``temperature_out_0`` ..
+        ``temperature_out_{N-1}`` -- splitting a flow does not change its
+        temperature, so every branch gets the same value. This key is
+        optional: a splitter fed only a flow (no ``temperature_in``)
+        produces no ``temperature_out_*`` outputs, exactly as before.
         """
         value = u["input"]
         fractions = u.get("split_fractions", self.parameters["split_fractions"])
@@ -65,6 +70,11 @@ class Splitter(StaticModel):
 
         for i, fraction in enumerate(fractions):
             self.output[f"output_{i}"] = value * fraction
+
+        if "temperature_in" in u:
+            temperature = u["temperature_in"]
+            for i in range(len(fractions)):
+                self.output[f"temperature_out_{i}"] = temperature
 
     def get_output(self):
         """Get output of the model."""

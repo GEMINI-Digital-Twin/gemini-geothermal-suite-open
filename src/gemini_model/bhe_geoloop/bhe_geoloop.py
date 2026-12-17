@@ -15,7 +15,13 @@ from geoloop.bin.SingleRunSim import SingleRun, optimize_forkeys
 from geoloop.configuration import LithologyConfig, SingleRunConfig, load_nested_config
 from geoloop.lithology.process_lithology import ProcessLithologyToThermalConductivity
 
+from gemini_model.bhe_geoloop import _pygfunction_patches
 from gemini_model.model_abstract import DynamicModel
+
+# Guard against the near-zero-flow divide-by-zero in pygfunction's Darcy
+# friction factor (see _pygfunction_patches.py) before any geoloop/pygfunction
+# pipe solve ever runs.
+_pygfunction_patches.apply()
 
 
 class BHEGeoloop(DynamicModel):
@@ -24,7 +30,15 @@ class BHEGeoloop(DynamicModel):
     Input (``u``) keys
     -------------------
     mass_flow_rate : float
-        Circulation mass flow rate [kg/s].
+        Circulation mass flow rate [kg/s] -- this model's native unit.
+        Required unless ``volumetric_flow_rate_in`` is given instead.
+    volumetric_flow_rate_in : float, optional
+        Circulation volumetric flow rate [m3/s]. If present, takes
+        precedence over ``mass_flow_rate`` (converted internally via the
+        ``fluid_density`` parameter) -- lets this port be wired live
+        from an upstream component whose own native flow unit is
+        volumetric (e.g. a ``splitter``/``heatpump``) without a separate
+        unit-converter component.
     inlet_temperature : float, optional
         Fluid inlet temperature [degC]. Required when the configured
         ``run_type`` is ``"TIN"``; otherwise an optional override of the
@@ -35,8 +49,15 @@ class BHEGeoloop(DynamicModel):
 
     Output (``y``) keys
     --------------------
-    outlet_temperature, heat_extracted, pump_power, inlet_temperature,
-    mass_flow_rate, mean_borehole_wall_temperature,
+    outlet_temperature, heat_extracted, pump_power [W] (circulation pump
+    power, taken straight from the underlying ``geoloop`` package's
+    ``qloop`` result -- which that package documents as being in Watts,
+    the same convention used elsewhere in gemini for electrical/thermal
+    powers; e.g. pollux-model's own reference runs instead report this
+    divided by 1000 under a "[kW]"-suffixed column name), inlet_temperature,
+    mass_flow_rate, volumetric_flow_rate (mass_flow_rate / fluid_density
+    parameter, m3/s -- for connecting to downstream components that need
+    a volumetric flow rate), mean_borehole_wall_temperature,
     fluid_temperature_depth(_axis), borehole_wall_temperature_depth(_axis)
     """
 
@@ -53,6 +74,12 @@ class BHEGeoloop(DynamicModel):
         # TODO: Do not use hard-coded path for json file. Instead, use a default config and allow user to pass in a config file path.
         self.parameters["json_file_path"] = str(script_dir / "input_files" / "bhe_config.json")
         self._load_json_parameters(self.parameters["json_file_path"])
+        # Used only to derive "volumetric_flow_rate" (m3/s) from
+        # "mass_flow_rate" (kg/s, this model's native unit) for
+        # downstream components (e.g. a heatpump) that need a
+        # volumetric source-side flow rate -- not read by the geoloop
+        # solver itself.
+        self.parameters.setdefault("fluid_density", 1000)
         self._set_empty_output()
 
     def update_parameters(self, parameters):
@@ -95,68 +122,112 @@ class BHEGeoloop(DynamicModel):
     def update_state(self, u, x):
         """Advance the model state based on input ``u`` and state ``x``.
 
-        Appends the current input to the accumulated history and re-runs
-        the geoloop simulation over the full history (required by the
-        underlying solver), storing the resulting output.
+        Computes the extended history (``x``'s history plus the current
+        step's input) and the resulting output via :meth:`_evaluate`,
+        stores both as the new current state/output, and returns the new
+        state. This is the only method that persists the new, advanced
+        history -- :meth:`calculate_output` computes the same thing
+        without mutating ``x``, so that (as with any other
+        ``DynamicModel``) a timestep's output can be read before its
+        state is advanced.
         """
-        if self._single_run is None:
-            self.initialize_state(x)
+        state = x if x is not None else self.state
+        if not state or "mass_flow_rate_hist" not in state:
+            state = self.initialize_state(state)
 
+        output, new_state = self._evaluate(u, state)
+        if output is None:
+            self._set_empty_output()
+            return state
+
+        self.output = output
+        self.state = new_state
+        return new_state
+
+    def calculate_output(self, u, x=None):
+        """Calculate output of the model for the current time step.
+
+        Evaluates the geoloop simulation over ``x``'s accumulated history
+        plus the current input ``u`` (without mutating ``x``/the stored
+        state -- see :meth:`update_state`, which performs the equivalent
+        computation and additionally persists the result as the new
+        state) and stores the resulting output.
+        """
+        state = x if x is not None else self.state
+        if not state or "mass_flow_rate_hist" not in state:
+            state = self.initialize_state(state)
+
+        output, _ = self._evaluate(u, state)
+        self.output = output if output is not None else dict(self._empty_output())
+
+    def _evaluate(self, u, state):
+        """Run the geoloop simulation over ``state``'s history plus input ``u``.
+
+        Pure w.r.t. ``state``: builds extended history lists (copies of
+        ``state``'s lists with the current step appended) without
+        mutating ``state`` itself, runs the geoloop simulation over them,
+        and returns ``(output, new_state)`` where ``new_state`` is a new
+        dict holding the extended history (not yet stored anywhere).
+        Returns ``(None, state)`` if required inputs are missing.
+        """
         config = self._config
         run_type = config.run_type
 
-        mass_flow_value = u.get("mass_flow_rate")
+        if "volumetric_flow_rate_in" in u:
+            mass_flow_value = u["volumetric_flow_rate_in"] * self.parameters.get("fluid_density", 1000)
+        else:
+            mass_flow_value = u.get("mass_flow_rate")
         if mass_flow_value is None:
-            self._set_empty_output()
-            return self.state
+            return None, state
 
         if run_type == "TIN":
             inlet_temp_value = u.get("inlet_temperature")
             if inlet_temp_value is None:
-                self._set_empty_output()
-                return self.state
+                return None, state
             heat_load_value = float(config.Q)
         elif run_type == "POWER":
             heat_load_input = u.get("heat_load", u.get("heat_demand"))
             if heat_load_input is None:
-                self._set_empty_output()
-                return self.state
+                return None, state
             heat_load_value = float(heat_load_input)
             inlet_temp_value = float(u.get("inlet_temperature", config.Tin))
         else:
             raise ValueError(f"Unsupported geoloop run_type: {run_type}")
 
-        self.state["mass_flow_rate_hist"].append(float(mass_flow_value))
-        self.state["inlet_temperature_hist"].append(float(inlet_temp_value))
-        self.state["heat_load_hist"].append(float(heat_load_value))
+        mass_flow_rate_hist = [*state["mass_flow_rate_hist"], float(mass_flow_value)]
+        inlet_temperature_hist = [*state["inlet_temperature_hist"], float(inlet_temp_value)]
+        heat_load_hist = [*state["heat_load_hist"], float(heat_load_value)]
 
-        history_count = len(self.state["mass_flow_rate_hist"])
+        history_count = len(mass_flow_rate_hist)
 
-        self._single_run = SingleRun.from_config(config)
-        sim_params = self._single_run.sim_params
+        single_run = SingleRun.from_config(config)
+        sim_params = single_run.sim_params
         sim_params.Nt = history_count
         # geoloop expects simulation time in seconds.
         sim_params.time = sim_params.dt * np.arange(1, history_count + 1)
         sim_params.tmax = sim_params.time[-1]
-        sim_params.m_flow = np.asarray(self.state["mass_flow_rate_hist"], dtype=float)
-        sim_params.Tin = np.asarray(self.state["inlet_temperature_hist"], dtype=float)
-        sim_params.Q = np.asarray(self.state["heat_load_hist"], dtype=float)
+        sim_params.m_flow = np.asarray(mass_flow_rate_hist, dtype=float)
+        sim_params.Tin = np.asarray(inlet_temperature_hist, dtype=float)
+        sim_params.Q = np.asarray(heat_load_hist, dtype=float)
 
         old_err = np.seterr()
         try:
-            result = self._single_run.run(self._isample)
+            result = single_run.run(self._isample)
         finally:
             np.seterr(**old_err)
 
         if result is None:
             raise RuntimeError("Geoloop simulation returned no result")
 
-        self.output = {
+        self._single_run = single_run
+
+        output = {
             "outlet_temperature": float(result.T_fo[-1]),
             "heat_extracted": float(result.Q_b[-1]),
             "pump_power": float(result.qloop[-1]),
             "inlet_temperature": float(result.T_fi[-1]),
             "mass_flow_rate": float(result.flowrate[-1]),
+            "volumetric_flow_rate": float(result.flowrate[-1]) / self.parameters["fluid_density"],
             "mean_borehole_wall_temperature": float(result.T_bave[-1]),
             "fluid_temperature_depth": np.asarray(result.T_f[-1], dtype=float),
             "fluid_temperature_depth_axis": np.asarray(result.z, dtype=float),
@@ -164,20 +235,16 @@ class BHEGeoloop(DynamicModel):
             "borehole_wall_temperature_depth_axis": np.asarray(result.zseg, dtype=float),
         }
 
-        self.state["outlet_temperature_hist"].append(self.output["outlet_temperature"])
-        self.state["heat_extracted_hist"].append(self.output["heat_extracted"])
-        self.state["pump_power_hist"].append(self.output["pump_power"])
-        self.state["step_index"] = self.state.get("step_index", 0) + 1
+        new_state = dict(state)
+        new_state["mass_flow_rate_hist"] = mass_flow_rate_hist
+        new_state["inlet_temperature_hist"] = inlet_temperature_hist
+        new_state["heat_load_hist"] = heat_load_hist
+        new_state["outlet_temperature_hist"] = [*state["outlet_temperature_hist"], output["outlet_temperature"]]
+        new_state["heat_extracted_hist"] = [*state["heat_extracted_hist"], output["heat_extracted"]]
+        new_state["pump_power_hist"] = [*state["pump_power_hist"], output["pump_power"]]
+        new_state["step_index"] = state.get("step_index", 0) + 1
 
-        return self.state
-
-    def calculate_output(self, u, x=None):
-        """Calculate output of the model for the current time step.
-
-        Advances the model state (which runs the geoloop simulation using
-        the accumulated input history) and stores the resulting output.
-        """
-        self.update_state(u, x if x is not None else self.state)
+        return output, new_state
 
     def _build_single_run(self):
         """Build the geoloop configuration and solver from ``self.parameters``."""
@@ -222,12 +289,17 @@ class BHEGeoloop(DynamicModel):
 
     def _set_empty_output(self):
         """Reset output to NaN/empty placeholders (e.g. before the first valid input)."""
-        self.output = {
+        self.output = self._empty_output()
+
+    def _empty_output(self):
+        """Build NaN/empty output placeholders (e.g. before the first valid input)."""
+        return {
             "outlet_temperature": np.nan,
             "heat_extracted": np.nan,
             "pump_power": np.nan,
             "inlet_temperature": np.nan,
             "mass_flow_rate": np.nan,
+            "volumetric_flow_rate": np.nan,
             "mean_borehole_wall_temperature": np.nan,
             "fluid_temperature_depth": np.array([]),
             "fluid_temperature_depth_axis": np.array([]),

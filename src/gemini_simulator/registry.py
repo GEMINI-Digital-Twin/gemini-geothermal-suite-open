@@ -9,12 +9,20 @@ gives a single place to extend when new gemini_model components are added.
 """
 
 from gemini_model.adder.adder import Adder
+from gemini_model.balance_controller.balance_controller import BalanceController
+from gemini_model.bhe_geoloop.bhe_geoloop import BHEGeoloop
 from gemini_model.boiler.boiler import Boiler
 from gemini_model.booster_pump.booster_pump import BoosterPump
 from gemini_model.chp.chp import CHP
+from gemini_model.dry_cooler.dry_cooler import DryCooler
+from gemini_model.electric_boiler.electric_boiler import ElectricBoiler
 from gemini_model.filter.filter import Filter
 from gemini_model.fluid.pvt_water_stp import PVTConstantSTP
+from gemini_model.heat_buffer.heat_buffer import HeatBuffer
+from gemini_model.heat_consumer.heat_consumer import HeatConsumer
 from gemini_model.heat_exchanger.heat_exchanger import HeatExchanger
+from gemini_model.heat_storage.heat_storage import HeatStorage
+from gemini_model.heatpump.heatpump_basic import HeatpumpBasic
 from gemini_model.injector_pump.injector_pump import InjectorPump
 from gemini_model.mixer.mixer import Mixer
 from gemini_model.pump.esp import ESP
@@ -22,6 +30,7 @@ from gemini_model.reservoir.inflow_performance import IPR
 from gemini_model.reservoir.reservoir_pressuredrop import bottomhole_skin_dp
 from gemini_model.separator.separator import Separator
 from gemini_model.splitter.splitter import Splitter
+from gemini_model.valve_controller.valve_controller import ValveController
 from gemini_model.well.pressure_drop import DPDT
 from gemini_simulator.well_components import InjectorWell, ProducerWell
 
@@ -42,6 +51,15 @@ COMPONENT_REGISTRY = {
     "esp": ESP,
     "producer_well": ProducerWell,
     "injector_well": InjectorWell,
+    "bhe_geoloop": BHEGeoloop,
+    "heatpump": HeatpumpBasic,
+    "electric_boiler": ElectricBoiler,
+    "heat_storage": HeatStorage,
+    "heat_buffer": HeatBuffer,
+    "heat_consumer": HeatConsumer,
+    "balance_controller": BalanceController,
+    "dry_cooler": DryCooler,
+    "valve_controller": ValveController,
 }
 
 # Component types that need extra, non-`parameters` setup after
