@@ -47,6 +47,7 @@ class HeatpumpBasic(StaticModel):
         """
         self.parameters = {
             "mode": "carnot",
+            "flow_mode": "prescribed_flows",
             "eta_carnot": 0.5,
             "eta_lorenz": 0.5,
             "COP_0": 3.0,
@@ -56,6 +57,7 @@ class HeatpumpBasic(StaticModel):
             "rho_s": 1000,  # kg/m3
             "Th_out_target": 80,  # °C
             "Ts_in_minimum": 10,  # °C
+            "cold_diff": 5,  # °C, only used when flow_mode == "cold_flow_only"
         }
         self.output = {}
 
@@ -90,15 +92,28 @@ class HeatpumpBasic(StaticModel):
         """Calculate output based on input u and state x.
 
         Converts inputs (temperatures in degC, volumetric flows in m3/s) to
-        SI units (K, kg/s), solves for the operating point via `_calculate`,
-        and stores the results (COP, outlet temperatures, thermal production
-        and electrical consumption) in `self.output`.
+        SI units (K, kg/s), solves for the operating point, and stores the
+        results (COP, outlet temperatures, thermal production and
+        electrical consumption) in `self.output`.
+
+        Two input modes are supported, selected via
+        `self.parameters['flow_mode']`:
+
+        - ``"prescribed_flows"`` (default): both `hot_flow_rate` and
+          `source_flow_rate` are given as inputs; `Ts_out` is solved for
+          (via `_calculate`, see its docstring). This is the original
+          model behaviour.
+        - ``"cold_flow_only"``: only `source_flow_rate` is given; the hot
+          side flow rate is derived instead (via
+          `_calculate_from_cold_flow`, see its docstring), with `Ts_out`
+          prescribed directly from `Ts_in` and the `cold_diff` parameter.
 
         Parameters
         ----------
         u: dict
-            Model inputs: "Th_in" (degC), "Ts_in" (degC), "hot_flow_rate"
-            (m3/s, hot/sink side), "source_flow_rate" (m3/s, source side).
+            Model inputs: "Th_in" (degC), "Ts_in" (degC), "source_flow_rate"
+            (m3/s, source side), and -- only when `flow_mode` is
+            "prescribed_flows" -- "hot_flow_rate" (m3/s, hot/sink side).
             Optional "hot_pressure_in"/"source_pressure_in" (bar) are echoed
             back unchanged as "hot_pressure_out"/"source_pressure_out" (this
             model does not compute a pressure drop), so a downstream
@@ -110,12 +125,16 @@ class HeatpumpBasic(StaticModel):
         Th_out = self.parameters["Th_out_target"] + 273.15  # Convert to Kelvin
         Th_in = u["Th_in"] + 273.15  # Convert to Kelvin
         Ts_in = u["Ts_in"] + 273.15  # Convert to Kelvin
-        hot_flow_rate = u["hot_flow_rate"]  # m3/s
         source_flow_rate = u["source_flow_rate"]  # m3/s
-        mh = hot_flow_rate * self.parameters["rho_h"]  # kg/s
         ms = source_flow_rate * self.parameters["rho_s"]  # kg/s
 
-        result = self._calculate(Th_out, Th_in, Ts_in, mh, ms)
+        if self.parameters["flow_mode"] == "cold_flow_only":
+            result = self._calculate_from_cold_flow(Th_out, Th_in, Ts_in, ms)
+            hot_flow_rate = result[5] / self.parameters["rho_h"]  # derived, m3/s
+        else:
+            hot_flow_rate = u["hot_flow_rate"]  # m3/s
+            mh = hot_flow_rate * self.parameters["rho_h"]  # kg/s
+            result = self._calculate(Th_out, Th_in, Ts_in, mh, ms) + (mh,)
 
         self.output["COP"] = result[0]
         self.output["Th_out"] = result[1] - 273.15  # Convert back to Celsius
@@ -308,6 +327,72 @@ class HeatpumpBasic(StaticModel):
         electrical_consumption = thermal_production / COP
 
         return COP, Th_out, Ts_out, thermal_production, electrical_consumption
+
+    def _calculate_from_cold_flow(self, Th_out, Th_in, Ts_in, ms):
+        """Solve for the heat pump operating point given only the source flow.
+
+        (COP, outlet temperatures, thermal production, electrical
+        consumption and the derived hot side mass flow rate).
+
+        Unlike `_calculate`, this does not need `scipy.optimize`: `Th_out`
+        is fixed at the target (as usual), and `Ts_out` is prescribed
+        directly from `Ts_in` and the `cold_diff` parameter
+        (``Ts_out = Ts_in - cold_diff``) rather than solved for. With both
+        `Th_out` and `Ts_out` known, the Carnot/Lorenz efficiency equation
+        has no remaining unknowns, so `COP` follows directly; the hot side
+        mass flow rate `mh` (which is now the unknown, instead of `ms`) is
+        then derived from the energy balance `COP = Qh / (Qh - Qs)`:
+
+            Qs = Cp_s * ms * (Ts_in - Ts_out)
+            Qh = COP * Qs / (COP - 1)
+            mh = Qh / (Cp_h * (Th_out - Th_in))
+
+        Parameters
+        ----------
+        Th_out: float
+            Target hot side (sink) outlet temperature [K].
+        Th_in: float
+            Hot side (sink) inlet temperature [K].
+        Ts_in: float
+            Source side inlet temperature [K].
+        ms: float
+            Source side mass flow rate [kg/s].
+
+        Returns
+        -------
+        tuple
+            (COP, Th_out, Ts_out, thermal_production, electrical_consumption, mh)
+        """
+        if Th_out <= Th_in:
+            raise ValueError(
+                f"Th_out_target ({Th_out - 273.15:.2f} C) must be above Th_in "
+                f"({Th_in - 273.15:.2f} C)."
+            )
+
+        Ts_out = Ts_in - self.parameters["cold_diff"]
+
+        if self.parameters["mode"] == "carnot":
+            Th = Th_out
+            Ts = Ts_in
+            COP = self.parameters["eta_carnot"] * (Th / (Th - Ts))
+        else:
+            Th = (Th_in - Th_out) / np.log(Th_in / Th_out)
+            Ts = (Ts_in - Ts_out) / np.log(Ts_in / Ts_out)
+            COP = self.parameters["eta_lorenz"] * (Th / (Th - Ts))
+
+        if COP <= 1.0:
+            raise ValueError(
+                f"Computed COP ({COP:.3f}) is not > 1 for the given "
+                "Th_out_target/Ts_in/cold_diff -- cannot derive a physical "
+                "hot side flow rate from the energy balance."
+            )
+
+        Qs = self.parameters["Cp_s"] * ms * (Ts_in - Ts_out)
+        thermal_production = COP * Qs / (COP - 1.0)
+        electrical_consumption = thermal_production / COP
+        mh = thermal_production / (self.parameters["Cp_h"] * (Th_out - Th_in))
+
+        return COP, Th_out, Ts_out, thermal_production, electrical_consumption, mh
 
     def get_output(self):
         """Get output of the model.

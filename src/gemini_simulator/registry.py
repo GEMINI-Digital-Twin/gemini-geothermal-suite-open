@@ -21,6 +21,7 @@ from gemini_model.heat_buffer.heat_buffer import HeatBuffer
 from gemini_model.heat_consumer.heat_consumer import HeatConsumer
 from gemini_model.heat_exchanger.heat_exchanger import HeatExchanger
 from gemini_model.heat_storage.heat_storage import HeatStorage
+from gemini_model.heatpump.heatpump_basic import HeatpumpBasic
 from gemini_model.injector_pump.injector_pump import InjectorPump
 from gemini_model.mixer.mixer import Mixer
 from gemini_model.pump.esp import ESP
@@ -54,6 +55,7 @@ COMPONENT_REGISTRY = {
     "heat_consumer": HeatConsumer,
     "dry_cooler": DryCooler,
     "electric_boiler": ElectricBoiler,
+    "heatpump": HeatpumpBasic,
 }
 
 # Component types that need extra, non-`parameters` setup after

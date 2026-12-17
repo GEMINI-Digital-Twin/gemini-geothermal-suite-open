@@ -1,0 +1,504 @@
+{
+  "_description": "Minimal gemini_simulator project file demonstrating a geothermal heat-supply chain with a thermal buffer AND a gas-fired peak-shaving boiler: a shallow borehole heat exchanger (bhe_geoloop) supplies a heat pump (heatpump), which lifts the network to its supply temperature and charges a well-mixed thermal buffer tank (heat_buffer); a separate, independent household/secondary circuit draws from the buffer. This is bhe_hp_bf_hc_plant.json (see that file's own description for the BHE/HP/buffer setup, unchanged here) with a splitter/boiler/mixer inserted between heat_buffer and heat_consumer to cover a one-off demand spike (heat_consumer_demand_profile_w['hourly'][10]: 1282 W -> 5282 W) that the buffer alone cannot supply at its own current tank temperature and the household circuit's fixed flow rate: heat_buffer's outgoing household flow first reaches a splitter, which is fully direct (no diversion) every hour except the one spike hour, when it routes the entire household flow through a boiler for extra heating; a mixer then recombines the boiler branch with the (possibly empty) direct branch -- a flow-weighted temperature average -- before the combined stream reaches heat_consumer. Both the splitter's per-hour split (boundary input 'split_fractions') and the boiler's per-hour firing rate (boundary input 'gas_flow_rate') are zero/fully-direct except at that single hour, where the gas flow is sized (from a no-boiler baseline run of this same file) to add exactly the missing power on top of what the buffer alone delivers that hour -- i.e. the boiler only steps in to cover the shortfall caused by the sudden demand increase, not to track the whole demand profile.",
+  "_units": {
+    "all components": "flow rates in SI [m3/s], temperature [C], power [W]. bhe_geoloop's mass_flow_rate and heat_buffer's cold_mass_flow_rate are both in [kg/s] (each model's own native cold/circulation-side unit) -- see gemini_model.bhe_geoloop.bhe_geoloop.BHEGeoloop and gemini_model.heat_buffer.heat_buffer.HeatBuffer. boiler's gas_flow_rate is a gas mass flow rate [kg/s] (see gemini_model.boiler.boiler.Boiler)."
+  },
+  "heat_consumer_demand_profile_w": {
+    "_description": "Hourly heat demand profile for a single household ('Profile 3', hours 0-23), taken verbatim from pollux-model's example/solver/heat_demand_profiles_isolated.csv (values there are in Watts, not kW). See bhe_hp_hc_plant.json's own description of this field (and its 'hourly'/Profile 7 counterpart) -- unchanged here. Not read by project_loader.py -- kept here purely for traceability/documentation of where the 'mass_flow_rate' time series (below), and this file's splitter/boiler schedules, come from.",
+    "unit": "W",
+    "hourly": [
+      1017.5,
+      1083.0,
+      1198.3,
+      1266.3,
+      1400.2,
+      1764.7,
+      2262.0,
+      2618.0,
+      2164.8,
+      1621.2,
+      5282.0,
+      1186.2,
+      1226.8,
+      1191.1,
+      1220.3,
+      1349.3,
+      1772.7,
+      2128.5,
+      2260.8,
+      2172.8,
+      1759.0,
+      1440.0,
+      1134.8,
+      1046.5
+    ],
+    "_hourly_p7": [
+      1378.7,
+      1394.1,
+      1417.1,
+      1565.6,
+      1725.0,
+      2198.4,
+      2723.9,
+      2984.0,
+      2828.6,
+      2010.0,
+      1611.1,
+      1508.2,
+      1545.5,
+      1526.0,
+      1523.2,
+      1604.8,
+      2006.0,
+      2535.8,
+      3015.7,
+      3012.5,
+      2676.1,
+      2132.0,
+      1665.6,
+      1516.5
+    ]
+  },
+  "components": {
+    "bhe_geoloop": {
+      "type": "bhe_geoloop",
+      "_description": "Shallow borehole heat exchanger loop. Parameters taken from pollux-model's run_bhe_geoloop/20261006_134624_nobuffertest/geoloop_HP_HC.json ('bhe_geoloop' section): a 150 m deep, 4-pipe (nInlets=2) U-tube borehole with a linearly graded ground temperature (Tg=10 C at the surface to 15 C at 150 m depth) and run_type='TIN'. Supplies the heat pump's source (evaporator) side.",
+      "parameters": {
+        "model_type": "ANALYTICAL",
+        "run_type": "TIN",
+        "dooptimize": false,
+        "nyear": 1,
+        "nled": 1,
+        "nsegments": 5,
+        "type": "UTUBE",
+        "H": 150,
+        "D": 5,
+        "r_b": 0.075,
+        "pos": [
+          [
+            -0.044,
+            0
+          ],
+          [
+            0.044,
+            0
+          ],
+          [
+            0,
+            0.044
+          ],
+          [
+            0,
+            -0.044
+          ]
+        ],
+        "r_out": [
+          0.02,
+          0.02,
+          0.02,
+          0.02
+        ],
+        "SDR": 11,
+        "nInlets": 2,
+        "k_p": 0.41,
+        "k_g": [
+          0.844
+        ],
+        "z_k_g": [
+          150
+        ],
+        "insu_z": 0,
+        "insu_dr": 0.0,
+        "insu_k": 0.02,
+        "fluid_str": "water",
+        "fluid_percent": 100,
+        "m_flow": 0.85,
+        "Tg": [
+          10,
+          15
+        ],
+        "z_Tg": [
+          0,
+          150
+        ],
+        "Tgrad": 0,
+        "k_s": [
+          2.5
+        ],
+        "z_k_s": [
+          150
+        ],
+        "k_s_scale": 1,
+        "alfa": 1e-06,
+        "Tin": 10
+      }
+    },
+    "heatpump": {
+      "type": "heatpump",
+      "_description": "Lifts the network from its fixed return temperature to its 45 C supply target, using the bhe_geoloop's outlet as its source side. Runs in 'cold_flow_only' flow_mode: 'source_flow_rate' is received via the bhe_geoloop->heatpump connection (passed straight through from bhe_geoloop's 'mass_flow_rate', converted kg/s -> m3/s), not as a separate boundary input; 'hot_flow_rate' is derived from the energy balance rather than prescribed, with 'Ts_out' fixed at 'Ts_in - cold_diff'. Its hot-side outlet now charges heat_buffer (instead of feeding heat_consumer directly).",
+      "parameters": {
+        "mode": "carnot",
+        "eta_carnot": 0.5,
+        "Th_out_target": 45,
+        "Ts_in_minimum": 5,
+        "flow_mode": "cold_flow_only",
+        "cold_diff": 3
+      }
+    },
+    "heat_buffer": {
+      "type": "heat_buffer",
+      "_description": "Well-mixed thermal buffer tank between heatpump and heat_consumer, decoupling the heatpump's own charging flow from the household's independent draw-off flow. Three physical streams mix in the tank: (1) the heatpump's hot-side outlet flow/temperature (hot_flow_rate [m3/s] /temperature_in, via the heatpump->heat_buffer connection -- the primary/charging circuit), (2) the household/secondary circuit's outflow (now via splitter/boiler/mixer to heat_consumer, see below) at the buffer's own current (dynamic) temperature, and (3) that same household circuit's return flow back into the buffer, cooled down to the fixed 'cold_temperature' parameter -- (2) and (3) share one magnitude ('cold_mass_flow_rate' [kg/s], since it is a single closed household loop with no mass storage), set independently via its own boundary_inputs time series (see 'cold_mass_flow_rate' below), decoupled from the heatpump's own flow. 'cold_temperature' (the fixed temperature the household return is assumed to arrive at) is set to match heat_consumer's own 'return_temperature' parameter (20 C) -- see this file's top-level description for why this is a separate, independently-specified constant rather than a connection. 'tank_mass' (1000 kg) is a modest single-household buffer size; 'UA=0' (no ambient heat loss) keeps the example's energy balance simple. 'initial_temperature' (25 C) is a reasonable cold-start value.",
+      "parameters": {
+        "fluid_density": 1000,
+        "specific_heat": 4181,
+        "timestep": 3600,
+        "tank_mass": 1000,
+        "UA": 0,
+        "cold_temperature": 20,
+        "ambient_temperature": 20,
+        "initial_temperature": 25
+      }
+    },
+    "splitter": {
+      "type": "splitter",
+      "_description": "Diverts the household flow leaving heat_buffer through the boiler only when needed to cover a demand spike the buffer alone can't meet; the default 'split_fractions' parameter below (fully direct, no boiler) only applies if the 'split_fractions' boundary input (see below) is absent for a given step -- here every one of the 24 steps is covered by that time series, which is fully direct except at the one hour heat_consumer_demand_profile_w spikes (see that boundary input's own description).",
+      "parameters": {
+        "split_fractions": [
+          1.0,
+          0.0
+        ]
+      }
+    },
+    "boiler": {
+      "type": "boiler",
+      "_description": "Gas-fired peak-shaving booster: heats the (small) fraction of heat_buffer's outgoing flow diverted to it by the splitter, to cover high-temperature peak tap-water demand that the buffer alone cannot supply. Its own 'water_flow_rate' and 'temperature_in' come entirely from the splitter/heat_buffer connections below (no boundary input needed for those); only its gas firing rate ('gas_flow_rate', a 24-value hourly time series, see boundary_inputs below) is prescribed, pre-shaped to fire harder during the demand profile's morning/evening peaks (see this file's top-level description). 'efficiency_factor'/'caloric_value'/'gas_emission_factor' use the same realistic natural-gas values as gemini_model.boiler.boiler's own reference unit tests.",
+      "parameters": {
+        "fluid_density": 1000,
+        "specific_heat": 4181,
+        "efficiency_factor": 0.9,
+        "caloric_value": 50000000.0,
+        "gas_emission_factor": 56.6
+      }
+    },
+    "mixer": {
+      "type": "mixer",
+      "_description": "Recombines the splitter's direct/unboosted branch ('input_0', straight from heat_buffer) with the boiler's boosted branch ('input_1') into a single flow/temperature feeding heat_consumer -- a flow-weighted average temperature, so the blended supply temperature rises above the buffer's own during peak hours (when the boiler fires harder and/or a larger fraction is diverted to it), letting heat_consumer's delivered power track demand peaks the buffer alone would undershoot.",
+      "parameters": {
+        "num_inputs": 2
+      }
+    },
+    "heat_consumer": {
+      "type": "heat_consumer",
+      "_description": "End-of-network heat consumer: cools the mixer's blended delivered flow (combining heat_buffer's direct household-circuit outflow with the boiler's peak-boosted branch, at the independent household-circuit flow rate) down to the fixed 'return_temperature' parameter, reporting the delivered thermal power (the plant's main KPI). This return_temperature is also matched, by convention, by heat_buffer's own 'cold_temperature' parameter -- see heat_buffer's description.",
+      "parameters": {
+        "fluid_density": 1000,
+        "specific_heat": 4181,
+        "return_temperature": 20
+      }
+    }
+  },
+  "boundary_inputs": [
+    {
+      "component": "bhe_geoloop",
+      "key": "mass_flow_rate",
+      "_description": "Geoloop circulation flow, a 24-value hourly time series (kg/s) that is the cold-side control variable used to track heat_consumer_demand_profile_w, solved by fixed-point iteration over the closed-loop simulation so that, with cold_diff held constant at 3 C, the heatpump's derived thermal production matches the demand profile each hour (see heat_consumer_demand_profile_w's _description for the derivation). Values stay within 0.064-0.164 kg/s, a 5-13x turn-down from the bhe_geoloop config's own 'm_flow' default (0.85 kg/s) -- well within the model's stable numerical range (unlike Profile 0's much smaller demand, which would have needed a 15-40x turn-down and destabilized the loop temperature). Passed through to the heatpump's 'source_flow_rate' input (m3/s) via the bhe_geoloop->heatpump 'volumetric_flow_rate' connection below -- not set as a separate heatpump boundary input, since it is the same single closed-loop flow, not an independent value. NOTE: this time series was solved against bhe_hp_hc_plant.json's un-buffered topology -- the heat_buffer (and now splitter/boiler/mixer) inserted here changes the temperature (but not the flow rate) reaching heat_consumer, so this plant's delivered power will generally differ from heat_consumer_demand_profile_w hour by hour (see heat_buffer's smoothing effect, and the boiler's peak-shaving boost, in the run script's output).",
+      "time_series": [
+        0.09067120501803043,
+        0.09692192028337773,
+        0.10256352924575891,
+        0.10747910790837222,
+        0.11229688281730546,
+        0.11612121203244392,
+        0.11644250734647849,
+        0.11182660070347637,
+        0.10534953590727723,
+        0.10089548506790719,
+        0.10002928719630884,
+        0.10185239840719591,
+        0.10495152283878095,
+        0.10867975418000651,
+        0.11371381178190776,
+        0.11969550998265502,
+        0.1255912830138254,
+        0.1292328185845427,
+        0.13078813957191995,
+        0.13190434341208995,
+        0.13471303849194616,
+        0.14258595572212424,
+        0.15631856683682266,
+        0.1762051394270724
+      ]
+    },
+    {
+      "component": "bhe_geoloop",
+      "key": "inlet_temperature",
+      "_description": "Initial/bootstrap geoloop inlet temperature for the first step, matching the bhe_geoloop config's own 'Tin' default (10 C). From the first step onward this is overwritten every step by the heatpump->bhe_geoloop connection (Ts_out -> inlet_temperature), closing the loop with the heatpump's cooled return.",
+      "value": 10.0
+    },
+    {
+      "component": "heatpump",
+      "key": "Th_in",
+      "_description": "Fixed network/primary-circuit return temperature for every step (not a bootstrap value -- unlike bhe_geoloop's 'inlet_temperature', nothing overwrites this via a connection). Intentionally independent of heat_consumer's own 'return_temperature' parameter and of heat_buffer's 'cold_temperature' parameter, which both belong to the separate household/secondary circuit on the far side of heat_buffer -- matches pollux-model's geoloop_HP_BF_HC.json 'heat_pump.hot_temperature_return' (30 C), which stays fixed throughout its run regardless of the household circuit's own (lower) return temperature.",
+      "value": 30.0
+    },
+    {
+      "component": "heat_buffer",
+      "key": "cold_mass_flow_rate",
+      "_description": "Household/secondary-circuit circulation flow (kg/s -- heat_buffer's native cold-side unit, consistent with bhe_geoloop's own 'mass_flow_rate' time series below), a 24-value hourly time series -- the independent control variable for the buffer<->splitter<->boiler<->mixer<->heat_consumer loop, decoupled from the heatpump<->heat_buffer (primary/charging) flow. This is the total flow that leaves heat_buffer at the buffer's own current (dynamic) temperature (split by 'splitter' into a direct branch and a boiler-boosted branch, recombined by 'mixer', then delivered to heat_consumer), and returns from heat_consumer cooled down to heat_buffer's fixed 'cold_temperature' parameter (matching heat_consumer's own 'return_temperature') -- the same single household-loop flow rate used for both the discharge and the return leg, since it is a closed loop with no mass storage. Together with the heatpump->heat_buffer connection's hot inflow, this makes heat_buffer's mixing a genuine three-stream energy balance (one real connection -- the heatpump's hot inflow -- plus this independent household flow's two legs, in/out at different fixed/dynamic temperatures).",
+      "time_series": [
+        0.042236923196732674,
+        0.039498303084633875,
+        0.03970707988331204,
+        0.03869157334152043,
+        0.04017723962846709,
+        0.049228607841514116,
+        0.06420780646962976,
+        0.0789567348978372,
+        0.06673131698184907,
+        0.04860220206656033,
+        0.03643736185912249,
+        0.03184537236578216,
+        0.031245476123038126,
+        0.02869457070223822,
+        0.027839379606377543,
+        0.02948046439020893,
+        0.03843431660124452,
+        0.04669178612101296,
+        0.05039779684475491,
+        0.04884295568366743,
+        0.038686450922315596,
+        0.03088245452560123,
+        0.023830416433172102,
+        0.019221759193230863
+      ]
+    },
+    {
+      "component": "splitter",
+      "key": "split_fractions",
+      "_description": "Per-hour [direct_fraction, boiler_fraction] override of the splitter's own 'split_fractions' parameter (see Splitter.calculate_output -- u['split_fractions'], if present, overrides the parameter default for that step). Demand-responsive, not profile-shaped: every hour is fully direct (no diversion through the boiler, [1.0, 0.0]) except hour 10, where heat_consumer_demand_profile_w['hourly'][10] has a one-off spike (1282 W -> 5282 W) that the buffer alone cannot cover at its own current (dynamic) temperature and the household circuit's fixed flow rate -- that single hour is routed fully through the boiler ([0.0, 1.0]) so the mixer's blended output is entirely the boiler's boosted temperature (see boiler.gas_flow_rate's own description for how that hour's firing rate was sized to add exactly the missing power on top of what the buffer alone would deliver).",
+      "time_series": [
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "component": "boiler",
+      "key": "gas_flow_rate",
+      "_description": "Gas mass flow rate (kg/s), zero every hour except hour 10. Hour 10 is the only hour where heat_consumer_demand_profile_w['hourly'] spikes (1282 W -> 5282 W) beyond what heat_buffer alone can deliver at its own current tank temperature and the household circuit's fixed flow rate (a deficit of ~4015 W, computed from a no-boiler baseline run: heat_buffer.temperature=28.32 C, heat_buffer.mass_flow_rate=0.03644 kg/s -> heat_consumer.power_th=1267 W vs. the 5282 W target). That hour's splitter.split_fractions routes the full household flow through the boiler (see its own description), so this gas flow is sized, via this component's own efficiency_factor/caloric_value parameters, to add exactly that ~4015 W deficit on top (boosting the branch by ~26.4 C, to ~54.7 C) -- i.e. the boiler only steps in to make up the shortfall caused by the sudden demand increase, not to track the whole profile.",
+      "time_series": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        8.92244219169129e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "predecessor": "bhe_geoloop",
+      "successor": "heatpump",
+      "ports": [
+        [
+          "outlet_temperature",
+          "Ts_in"
+        ],
+        [
+          "volumetric_flow_rate",
+          "source_flow_rate"
+        ]
+      ]
+    },
+    {
+      "predecessor": "heatpump",
+      "successor": "heat_buffer",
+      "ports": [
+        [
+          "hot_flow_rate",
+          "hot_flow_rate"
+        ],
+        [
+          "Th_out",
+          "temperature_in"
+        ]
+      ]
+    },
+    {
+      "predecessor": "heat_buffer",
+      "successor": "splitter",
+      "predecessor_output": "flow_rate",
+      "successor_input": "input"
+    },
+    {
+      "predecessor": "heat_buffer",
+      "successor": "boiler",
+      "predecessor_output": "temperature",
+      "successor_input": "temperature_in"
+    },
+    {
+      "predecessor": "splitter",
+      "successor": "boiler",
+      "predecessor_output": "output_1",
+      "successor_input": "water_flow_rate"
+    },
+    {
+      "predecessor": "heat_buffer",
+      "successor": "mixer",
+      "predecessor_output": "temperature",
+      "successor_input": "input_0_temperature"
+    },
+    {
+      "predecessor": "splitter",
+      "successor": "mixer",
+      "predecessor_output": "output_0",
+      "successor_input": "input_0_flow"
+    },
+    {
+      "predecessor": "boiler",
+      "successor": "mixer",
+      "ports": [
+        [
+          "water_flow_rate",
+          "input_1_flow"
+        ],
+        [
+          "temperature_out",
+          "input_1_temperature"
+        ]
+      ]
+    },
+    {
+      "predecessor": "mixer",
+      "successor": "heat_consumer",
+      "ports": [
+        [
+          "temperature",
+          "temperature_in"
+        ],
+        [
+          "flow",
+          "flow_rate"
+        ]
+      ]
+    },
+    {
+      "predecessor": "heatpump",
+      "successor": "bhe_geoloop",
+      "predecessor_output": "Ts_out",
+      "successor_input": "inlet_temperature"
+    }
+  ]
+}
