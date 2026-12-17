@@ -3,6 +3,9 @@
     "name": "",
     "parameters": {
         "property": {
+            "eboiler_capacity": [
+                0
+            ],
             "eboiler_efficiency": [
                 0
             ]
@@ -38,6 +41,12 @@
             ],
             "eboiler_input_voltage": [
                 ""
+            ],
+            "eboiler_heat_power": [
+                ""
+            ],
+            "eboiler_pump_power": [
+                ""
             ]
         },
         "measured": {
@@ -57,6 +66,12 @@
                 ""
             ],
             "eboiler_input_voltage": [
+                ""
+            ],
+            "eboiler_heat_power": [
+                ""
+            ],
+            "eboiler_pump_power": [
                 ""
             ]
         },

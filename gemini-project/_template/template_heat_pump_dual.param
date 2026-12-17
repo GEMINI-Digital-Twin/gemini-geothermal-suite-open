@@ -1,0 +1,155 @@
+{
+    "id": "",
+    "name": "",
+    "parameters": {
+        "property": {
+            "hpd_cool_cond_capacity": [
+                1770
+            ],
+            "hpd_cool_cond_temp_in": [
+                34.3
+            ],
+            "hpd_cool_cond_temp_out": [
+                42
+            ],
+            "hpd_cool_evap_capacity": [
+                1465
+            ],
+            "hpd_cool_evap_temp_in": [
+                11.9
+            ],
+            "hpd_cool_evap_temp_out": [
+                7
+            ],
+            "hpd_derate_start_source_temperature": [
+                5
+            ],
+            "hpd_derate_stop_source_temperature": [
+                0
+            ],
+            "hpd_heat_cond_capacity": [
+                1300
+            ],
+            "hpd_heat_cond_temp_in": [
+                41.1
+            ],
+            "hpd_heat_cond_temp_out": [
+                47
+            ],
+            "hpd_heat_evap_capacity": [
+                975
+            ],
+            "hpd_heat_evap_temp_in": [
+                0.3
+            ],
+            "hpd_heat_evap_temp_out": [
+                -3
+            ],
+            "hpd_max_supply_temperature": [
+                53
+            ]
+        },
+        "timestamps": [
+            "2020-01-01 00:00:00"
+        ]
+    },
+    "tagnames": {
+        "calculated": {
+            "hpd_cop": [
+                ""
+            ]
+        },
+        "filtered": {
+            "hpd_compressor_speed": [
+                ""
+            ],
+            "hpd_condenser_flow": [
+                ""
+            ],
+            "hpd_condenser_inlet_temperature": [
+                ""
+            ],
+            "hpd_condenser_outlet_temperature": [
+                ""
+            ],
+            "hpd_condenser_power": [
+                ""
+            ],
+            "hpd_condenser_pump_power": [
+                ""
+            ],
+            "hpd_electric_power": [
+                ""
+            ],
+            "hpd_evaporator_flow": [
+                ""
+            ],
+            "hpd_evaporator_inlet_temperature": [
+                ""
+            ],
+            "hpd_evaporator_outlet_temperature": [
+                ""
+            ],
+            "hpd_evaporator_power": [
+                ""
+            ],
+            "hpd_evaporator_pump_power": [
+                ""
+            ],
+            "hpd_saturated_discharge_temperature": [
+                ""
+            ],
+            "hpd_saturated_suction_temperature": [
+                ""
+            ]
+        },
+        "measured": {
+            "hpd_compressor_speed": [
+                ""
+            ],
+            "hpd_condenser_flow": [
+                ""
+            ],
+            "hpd_condenser_inlet_temperature": [
+                ""
+            ],
+            "hpd_condenser_outlet_temperature": [
+                ""
+            ],
+            "hpd_condenser_power": [
+                ""
+            ],
+            "hpd_condenser_pump_power": [
+                ""
+            ],
+            "hpd_electric_power": [
+                ""
+            ],
+            "hpd_evaporator_flow": [
+                ""
+            ],
+            "hpd_evaporator_inlet_temperature": [
+                ""
+            ],
+            "hpd_evaporator_outlet_temperature": [
+                ""
+            ],
+            "hpd_evaporator_power": [
+                ""
+            ],
+            "hpd_evaporator_pump_power": [
+                ""
+            ],
+            "hpd_saturated_discharge_temperature": [
+                ""
+            ],
+            "hpd_saturated_suction_temperature": [
+                ""
+            ]
+        },
+        "timestamps": [
+            "2020-01-01 00:00:00"
+        ]
+    },
+    "type": "heat_pump_dual"
+}

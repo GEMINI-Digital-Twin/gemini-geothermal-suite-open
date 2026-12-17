@@ -542,13 +542,13 @@ function read_parameters() {
         document.getElementById("table-tagnames-measured-gasboiler").style.display = "block"
         document.getElementById("table-component-properties-gasboiler").style.display = "block"
 
-        prop_names = ['gasboiler_efficiency']
+        prop_names = ['gasboiler_efficiency', 'gasboiler_capacity']
     }
     if (element.attributes.properties.type == 'electric_boiler') {
         document.getElementById("table-tagnames-measured-eboiler").style.display = "block"
         document.getElementById("table-component-properties-eboiler").style.display = "block"
 
-        prop_names = ['eboiler_efficiency']
+        prop_names = ['eboiler_efficiency', 'eboiler_capacity']
     }
     if (element.attributes.properties.type == 'heatdemand') {
         document.getElementById("table-tagnames-measured-heatdemand").style.display = "block"
@@ -569,8 +569,12 @@ function read_parameters() {
         prop_names = []
     }
 
+    show_generic_parameters(element, parameterstimestampsIndex)
+
     for (let i = 0; i < prop_names.length; i++) {
-        document.getElementById(prop_names[i]).value = eval('element.attributes.properties.parameters.property.' + prop_names[i] + '[' + parameterstimestampsIndex + ']')
+        var stored = element.attributes.properties.parameters.property[prop_names[i]]
+        // projects saved before a parameter was added do not have it yet
+        document.getElementById(prop_names[i]).value = stored ? stored[parameterstimestampsIndex] : ""
     }
 
     tagnamestimestampsIndex = document.getElementById('select_tagnames_timestamps').selectedIndex
@@ -586,6 +590,7 @@ function read_parameters() {
 hide_all_parameter_table()
 
 function hide_all_parameter_table() {
+    hide_generic_parameters()
     document.getElementById("table-tagnames-measured-injectionpump").style.display = "none"
     document.getElementById("table-tagnames-measured-boosterpump").style.display = "none"
     document.getElementById("table-tagnames-measured-esp").style.display = "none"
@@ -690,10 +695,12 @@ function save_parameters() {
         element.attributes.properties.parameters.property.boosterpump_type[parameterstimestampsIndex] = document.getElementById("boosterpump_type").value
     }
     if (element.attributes.properties.type == 'gas_boiler') {
+        set_parameter_value(element, 'gasboiler_capacity', parameterstimestampsIndex, parseFloat(document.getElementById("gasboiler_capacity").value))
         element.attributes.properties.parameters.property.gasboiler_efficiency[parameterstimestampsIndex] = parseFloat(document.getElementById("gasboiler_efficiency").value)
     }
     if (element.attributes.properties.type == 'electric_boiler') {
-        element.attributes.properties.parameters.property.gasboiler_efficiency[parameterstimestampsIndex] = parseFloat(document.getElementById("eboiler_efficiency").value)
+        set_parameter_value(element, 'eboiler_capacity', parameterstimestampsIndex, parseFloat(document.getElementById("eboiler_capacity").value))
+        element.attributes.properties.parameters.property.eboiler_efficiency[parameterstimestampsIndex] = parseFloat(document.getElementById("eboiler_efficiency").value)
     }
     if (element.attributes.properties.type == 'chp') {
         element.attributes.properties.parameters.property.chp_system_efficiency[parameterstimestampsIndex] = parseFloat(document.getElementById("chp_system_efficiency").value)
@@ -714,6 +721,7 @@ function save_parameters() {
     if (element.attributes.properties.type == 'filter') {
 
     }
+    save_generic_parameters(element, parameterstimestampsIndex)
 
     tagnamestimestampsIndex = document.getElementById('select_tagnames_timestamps').selectedIndex
 
@@ -1141,3 +1149,200 @@ $('#select_parameters_timestamps').change(function () {
 $('#select_tagnames_timestamps').change(function () {
     read_parameters()
 })
+
+// ---- Energy-system components (borehole HEX, splitter, mixer, dry cooler, storage) ----
+// Parameter forms are generated from GENERIC_COMPONENTS, so no per-component HTML is needed.
+// dynamicPorts: the number of ports on one side is a parameter and can be changed in the form.
+var GENERIC_COMPONENTS = {
+    borehole_hex: {
+        label: "Borehole HEX",
+        inports: ["in"],
+        outports: ["out"],
+        fields: [
+            { key: "bhe_n_boreholes", label: "Number of boreholes [-]", number: true },
+            { key: "bhe_depth", label: "Borehole depth [m]", number: true },
+            { key: "bhe_ground_temperature", label: "Undisturbed ground temperature [C]", number: true },
+            { key: "bhe_ground_conductivity", label: "Ground conductivity [W/mK]", number: true },
+            { key: "bhe_borehole_resistance", label: "Borehole resistance [mK/W]", number: true }
+        ]
+    },
+    splitter: {
+        label: "Splitter",
+        inports: ["in"],
+        dynamicPorts: { side: "out", key: "splitter_n_outlets", prefix: "out" },
+        fields: [
+            { key: "splitter_n_outlets", label: "Number of outlets [-]", number: true },
+            { key: "splitter_fractions", label: "Flow fractions, ';' separated [-]", number: false }
+        ]
+    },
+    mixer: {
+        label: "Mixer",
+        outports: ["out"],
+        dynamicPorts: { side: "in", key: "mixer_n_inlets", prefix: "in" },
+        fields: [
+            { key: "mixer_n_inlets", label: "Number of inlets [-]", number: true }
+        ]
+    },
+    dry_cooler: {
+        label: "Dry Cooler",
+        inports: ["in"],
+        outports: ["out"],
+        fields: [
+            { key: "drycooler_unit_capacity", label: "Capacity [kW]", number: true },
+            { key: "drycooler_design_glycol_in", label: "Design glycol inlet [C]", number: true },
+            { key: "drycooler_design_glycol_out", label: "Design glycol outlet [C]", number: true },
+            { key: "drycooler_design_air_temperature", label: "Design air temperature [C]", number: true }
+        ]
+    },
+    heat_pump_dual: {
+        label: "Heat Pump (dual mode)",
+        inports: ["EvapIn", "CondIn"],
+        outports: ["EvapOut", "CondOut"],
+        fields: [
+            { key: "hpd_heat_cond_capacity", label: "Heating mode: condenser capacity [kW]", number: true },
+            { key: "hpd_heat_cond_temp_in", label: "Heating mode: condenser inlet [C]", number: true },
+            { key: "hpd_heat_cond_temp_out", label: "Heating mode: condenser outlet [C]", number: true },
+            { key: "hpd_heat_evap_capacity", label: "Heating mode: evaporator capacity [kW]", number: true },
+            { key: "hpd_heat_evap_temp_in", label: "Heating mode: evaporator inlet [C]", number: true },
+            { key: "hpd_heat_evap_temp_out", label: "Heating mode: evaporator outlet [C]", number: true },
+            { key: "hpd_cool_cond_capacity", label: "Cooling mode: condenser capacity [kW]", number: true },
+            { key: "hpd_cool_cond_temp_in", label: "Cooling mode: condenser inlet [C]", number: true },
+            { key: "hpd_cool_cond_temp_out", label: "Cooling mode: condenser outlet [C]", number: true },
+            { key: "hpd_cool_evap_capacity", label: "Cooling mode: evaporator capacity [kW]", number: true },
+            { key: "hpd_cool_evap_temp_in", label: "Cooling mode: evaporator inlet [C]", number: true },
+            { key: "hpd_cool_evap_temp_out", label: "Cooling mode: evaporator outlet [C]", number: true },
+            { key: "hpd_max_supply_temperature", label: "Max condenser supply temperature [C]", number: true },
+            { key: "hpd_derate_start_source_temperature", label: "Capacity derating starts below source return [C]", number: true },
+            { key: "hpd_derate_stop_source_temperature", label: "Heat pump stops below source return [C]", number: true }
+        ]
+    },
+    cooling_demand: {
+        label: "Cooling Demand",
+        inports: ["In"],
+        outports: ["Out"],
+        fields: [
+            { key: "cooldemand_design_power", label: "Design cooling power [kW]", number: true },
+            { key: "cooldemand_max_supply_temperature", label: "Max supply temperature [C]", number: true }
+        ]
+    },
+    storage: {
+        label: "Storage",
+        inports: ["TopIn", "BottomIn"],
+        outports: ["TopOut", "BottomOut"],
+        fields: [
+            { key: "storage_volume", label: "Volume [litres]", number: true },
+            { key: "storage_height", label: "Height [m]", number: true },
+            { key: "storage_n_layers", label: "Stratification layers [-]", number: true },
+            { key: "storage_initial_temperature", label: "Initial temperature [C]", number: true }
+        ]
+    }
+};
+
+function generic_port_names(cfg, count) {
+    var names = [];
+    for (var i = 1; i <= count; i++) names.push(cfg.dynamicPorts.prefix + i);
+    return names;
+}
+
+function generic_ports(cfg, properties, index) {
+    var inports = cfg.inports, outports = cfg.outports;
+    if (cfg.dynamicPorts) {
+        var count = properties.parameters.property[cfg.dynamicPorts.key][index];
+        var names = generic_port_names(cfg, count);
+        if (cfg.dynamicPorts.side == "in") inports = names; else outports = names;
+    }
+    return { inports: inports, outports: outports };
+}
+
+function addGenericComponent(type) {
+    var cfg = GENERIC_COMPONENTS[type];
+    var styling = { ".label": { text: cfg.label, fontSize: 12 } };
+
+    $.ajax({
+        type: 'POST',
+        url: '/app/builder/get_template_component',
+        contentType: 'application/json',
+        data: JSON.stringify({ component: type }),
+        success: function (data) {
+            var ports = generic_ports(cfg, data, 0);
+            addComponent(styling, ports.inports, ports.outports, data);
+        },
+        error: function (request) {
+            alert(request.responseText);
+        }
+    });
+}
+
+function addBoreholeHex() { addGenericComponent('borehole_hex'); }
+function addSplitter() { addGenericComponent('splitter'); }
+function addMixer() { addGenericComponent('mixer'); }
+function addDryCooler() { addGenericComponent('dry_cooler'); }
+function addHeatPumpDual() { addGenericComponent('heat_pump_dual'); }
+function addCoolingDemand() { addGenericComponent('cooling_demand'); }
+function addStorage() { addGenericComponent('storage'); }
+
+// Creates the parameter array first when the project was saved before the parameter existed.
+function set_parameter_value(element, key, index, value) {
+    var property = element.attributes.properties.parameters.property;
+    if (!property[key]) {
+        property[key] = element.attributes.properties.parameters.timestamps.map(function () { return value; });
+    }
+    property[key][index] = value;
+}
+
+function hide_generic_parameters() {
+    $('#generic-component-properties').empty().hide();
+    $('#generic-component-tagnames').empty();
+}
+
+// Tag inputs use the tag key as id, so the existing read/save loops over tagnames.measured fill them.
+function show_generic_tagnames(element) {
+    var tags = Object.keys(element.attributes.properties.tagnames.measured);
+    if (!tags.length) return;
+
+    var table = $('<table class="table"></table>');
+    tags.forEach(function (key) {
+        var input = $('<input style="width:300px">').attr('id', key);
+        table.append($('<tr></tr>')
+            .append($('<td></td>').append($('<span style="color: black"></span>').text(key)))
+            .append($('<td></td>').append(input)));
+    });
+    $('#generic-component-tagnames').empty().append(table);
+}
+
+function show_generic_parameters(element, index) {
+    var cfg = GENERIC_COMPONENTS[element.attributes.properties.type];
+    if (!cfg) return;
+
+    show_generic_tagnames(element);
+
+    var table = $('<table class="table"></table>');
+    cfg.fields.forEach(function (f) {
+        var value = element.attributes.properties.parameters.property[f.key][index];
+        var input = $('<input style="width:200px; height:30px">').attr('id', f.key).val(value);
+        table.append($('<tr></tr>')
+            .append($('<td></td>').append($('<span style="color: black"></span>').text(f.label)))
+            .append($('<td></td>').append(input)));
+    });
+    $('#generic-component-properties').empty().append(table).show();
+}
+
+function save_generic_parameters(element, index) {
+    var cfg = GENERIC_COMPONENTS[element.attributes.properties.type];
+    if (!cfg) return;
+
+    cfg.fields.forEach(function (f) {
+        var raw = document.getElementById(f.key).value;
+        element.attributes.properties.parameters.property[f.key][index] = f.number ? parseFloat(raw) : raw;
+    });
+
+    if (cfg.dynamicPorts) {
+        var count = element.attributes.properties.parameters.property[cfg.dynamicPorts.key][index];
+        if (!(count >= 1)) {
+            alert("Number of ports must be at least 1");
+            return;
+        }
+        var names = generic_port_names(cfg, count);
+        element.set(cfg.dynamicPorts.side == "in" ? "inPorts" : "outPorts", names);
+    }
+}

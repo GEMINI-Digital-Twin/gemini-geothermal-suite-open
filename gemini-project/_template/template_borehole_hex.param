@@ -1,0 +1,65 @@
+{
+    "id": "",
+    "name": "",
+    "parameters": {
+        "property": {
+            "bhe_borehole_resistance": [
+                0.1
+            ],
+            "bhe_depth": [
+                300
+            ],
+            "bhe_ground_conductivity": [
+                2.5
+            ],
+            "bhe_ground_temperature": [
+                8
+            ],
+            "bhe_n_boreholes": [
+                119
+            ]
+        },
+        "timestamps": [
+            "2020-01-01 00:00:00"
+        ]
+    },
+    "tagnames": {
+        "calculated": {
+            "bhe_thermal_power": [
+                ""
+            ]
+        },
+        "filtered": {
+            "bhe_flow": [
+                ""
+            ],
+            "bhe_inlet_temperature": [
+                ""
+            ],
+            "bhe_outlet_temperature": [
+                ""
+            ],
+            "bhe_pump_power": [
+                ""
+            ]
+        },
+        "measured": {
+            "bhe_flow": [
+                ""
+            ],
+            "bhe_inlet_temperature": [
+                ""
+            ],
+            "bhe_outlet_temperature": [
+                ""
+            ],
+            "bhe_pump_power": [
+                ""
+            ]
+        },
+        "timestamps": [
+            "2020-01-01 00:00:00"
+        ]
+    },
+    "type": "borehole_hex"
+}
