@@ -95,7 +95,7 @@
 <div class="viewcode-block" id="Splitter">
 <a class="viewcode-back" href="../../../codedocumentation/gemini_model.splitter.splitter.html#gemini_model.splitter.splitter.Splitter">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Splitter</span><span class="p">(</span><span class="n">StaticModel</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Splits a single input into N outputs by fixed fractions."""</span>
+<span class="w">    </span><span class="sd">"""Splits a single input into N outputs by fixed (or per-step) fractions."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Model initialization."""</span>
@@ -113,6 +113,12 @@
 <span class="sd">            Parameters dict as defined by the model. ``split_fractions``</span>
 <span class="sd">            is a list of N fractions (summing to 1) defining how the</span>
 <span class="sd">            input is divided across ``output_0`` .. ``output_{N-1}``.</span>
+<span class="sd">            This default can be overridden per timestep via</span>
+<span class="sd">            ``u["split_fractions"]`` -- see :meth:`calculate_output` --</span>
+<span class="sd">            e.g. to drive a time-varying split from a</span>
+<span class="sd">            ``boundary_inputs`` time series (a control, not a produced</span>
+<span class="sd">            output, consistent with every other time-varying control</span>
+<span class="sd">            value in a gemini_simulator project).</span>
 <span class="sd">        """</span>
         <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">parameters</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">parameters</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span></div>
@@ -138,11 +144,13 @@
 <span class="w">        </span><span class="sd">"""Calculate output based on input u.</span>
 
 <span class="sd">        Splits ``u["input"]`` into ``output_0`` .. ``output_{N-1}``</span>
-<span class="sd">        using ``split_fractions``. Fractions must sum to 1 (within a</span>
+<span class="sd">        using ``u["split_fractions"]`` if given (a per-timestep override,</span>
+<span class="sd">        e.g. from a ``boundary_inputs`` time series), otherwise the</span>
+<span class="sd">        ``split_fractions`` parameter. Fractions must sum to 1 (within a</span>
 <span class="sd">        small tolerance).</span>
 <span class="sd">        """</span>
         <span class="n">value</span> <span class="o">=</span> <span class="n">u</span><span class="p">[</span><span class="s2">"input"</span><span class="p">]</span>
-        <span class="n">fractions</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">parameters</span><span class="p">[</span><span class="s2">"split_fractions"</span><span class="p">]</span>
+        <span class="n">fractions</span> <span class="o">=</span> <span class="n">u</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"split_fractions"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">parameters</span><span class="p">[</span><span class="s2">"split_fractions"</span><span class="p">])</span>
 
         <span class="n">total_fraction</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">fractions</span><span class="p">)</span>
         <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">total_fraction</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">1e-6</span><span class="p">:</span>

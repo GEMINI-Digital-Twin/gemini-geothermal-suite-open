@@ -127,7 +127,7 @@ to N outputs.</p>
 <table class="autosummary longtable docutils align-default">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#gemini_model.splitter.splitter.Splitter" title="gemini_model.splitter.splitter.Splitter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Splitter</span></code></a>()</p></td>
-<td><p>Splits a single input into N outputs by fixed fractions.</p></td>
+<td><p>Splits a single input into N outputs by fixed (or per-step) fractions.</p></td>
 </tr>
 </tbody>
 </table>
@@ -135,14 +135,16 @@ to N outputs.</p>
 <dt class="sig sig-object py" id="gemini_model.splitter.splitter.Splitter">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">gemini_model.splitter.splitter.</span></span><span class="sig-name descname"><span class="pre">Splitter</span></span><a class="reference internal" href="../_modules/gemini_model/splitter/splitter.html#Splitter"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gemini_model.splitter.splitter.Splitter" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference internal" href="gemini_model.model_abstract.html#gemini_model.model_abstract.StaticModel" title="gemini_model.model_abstract.StaticModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">StaticModel</span></code></a></p>
-<p>Splits a single input into N outputs by fixed fractions.</p>
+<p>Splits a single input into N outputs by fixed (or per-step) fractions.</p>
 <p>Model initialization.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="gemini_model.splitter.splitter.Splitter.calculate_output">
 <span class="sig-name descname"><span class="pre">calculate_output</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">u</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/gemini_model/splitter/splitter.html#Splitter.calculate_output"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gemini_model.splitter.splitter.Splitter.calculate_output" title="Link to this definition"></a></dt>
 <dd><p>Calculate output based on input u.</p>
 <p>Splits <code class="docutils literal notranslate"><span class="pre">u[&quot;input&quot;]</span></code> into <code class="docutils literal notranslate"><span class="pre">output_0</span></code> .. <code class="docutils literal notranslate"><span class="pre">output_{N-1}</span></code>
-using <code class="docutils literal notranslate"><span class="pre">split_fractions</span></code>. Fractions must sum to 1 (within a
+using <code class="docutils literal notranslate"><span class="pre">u[&quot;split_fractions&quot;]</span></code> if given (a per-timestep override,
+e.g. from a <code class="docutils literal notranslate"><span class="pre">boundary_inputs</span></code> time series), otherwise the
+<code class="docutils literal notranslate"><span class="pre">split_fractions</span></code> parameter. Fractions must sum to 1 (within a
 small tolerance).</p>
 </dd></dl>
 
@@ -166,7 +168,13 @@ small tolerance).</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>parameters</strong> (<em>dict</em>) – Parameters dict as defined by the model. <code class="docutils literal notranslate"><span class="pre">split_fractions</span></code>
 is a list of N fractions (summing to 1) defining how the
-input is divided across <code class="docutils literal notranslate"><span class="pre">output_0</span></code> .. <code class="docutils literal notranslate"><span class="pre">output_{N-1}</span></code>.</p>
+input is divided across <code class="docutils literal notranslate"><span class="pre">output_0</span></code> .. <code class="docutils literal notranslate"><span class="pre">output_{N-1}</span></code>.
+This default can be overridden per timestep via
+<code class="docutils literal notranslate"><span class="pre">u[&quot;split_fractions&quot;]</span></code> – see <a class="reference internal" href="#gemini_model.splitter.splitter.Splitter.calculate_output" title="gemini_model.splitter.splitter.Splitter.calculate_output"><code class="xref py py-meth docutils literal notranslate"><span class="pre">calculate_output()</span></code></a> –
+e.g. to drive a time-varying split from a
+<code class="docutils literal notranslate"><span class="pre">boundary_inputs</span></code> time series (a control, not a produced
+output, consistent with every other time-varying control
+value in a gemini_simulator project).</p>
 </dd>
 </dl>
 </dd></dl>
