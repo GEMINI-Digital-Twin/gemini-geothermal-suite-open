@@ -5,6 +5,28 @@ shallow) borehole heat exchanger loop. The model accumulates the input
 history over time (required by the underlying solver) and returns the
 resulting fluid and borehole-wall temperatures, extracted heat and pump
 power for the current time step.
+
+Current scope and outstanding work
+----------------------------------
+* The wrapper supports ``TIN`` and ``POWER`` runs only. It is a directly
+    instantiable model; it is not yet registered or adapted as a GEMINI plant
+    unit/module, so project-level configuration and selection are not wired up.
+* The bundled ``bhe_config.json`` is the default configuration. A different
+    ``json_file_path`` passed to :meth:`BHEGeoloop.update_parameters` replaces
+    the loaded configuration; other values in that same call override it.
+    Configuration changes after initialization require rebuilding the model
+    state, which resets the accumulated simulation history.
+* Each valid time step rebuilds the solver and reruns the complete accumulated
+    history. This matches the current solver interface but can become expensive
+    for long simulations; incremental stepping or caching is not implemented.
+* The tests currently cover single-step ``TIN``/``POWER`` results and selected
+    depth-dependent profiles. Multi-step accumulation, reset/missing-input
+    behavior, lithology conversion, optimization, and GEMINI framework
+    integration are not covered by tests.
+* Packaging compatibility needs attention: this project declares Python 3.11
+    support, while the ``geoloop`` dependency is declared only for Python 3.12.
+    The module imports ``geoloop`` unconditionally, so it cannot be imported in
+    the supported Python 3.11 environment without resolving that mismatch.
 """
 
 from pathlib import Path
@@ -50,9 +72,9 @@ class BHEGeoloop(DynamicModel):
 
         script_dir = Path(__file__).parent
 
-        # TODO: Do not use hard-coded path for json file. Instead, use a default config and allow user to pass in a config file path.
-        self.parameters["json_file_path"] = str(script_dir / "input_files" / "bhe_config.json")
-        self._load_json_parameters(self.parameters["json_file_path"])
+        default_config_path = script_dir / "input_files" / "bhe_config.json"
+        self.parameters["json_file_path"] = str(default_config_path)
+        self.parameters.update(self._load_json_parameters(default_config_path))
         self._set_empty_output()
 
     def update_parameters(self, parameters):
@@ -62,8 +84,22 @@ class BHEGeoloop(DynamicModel):
         ----------
         parameters: dict
             Parameters dict as defined by the model. Nested dict values
-            (e.g. ``litho_k_param``) are merged rather than replaced.
+            (e.g. ``litho_k_param``) are merged rather than replaced. If
+            ``json_file_path`` is supplied, that file replaces the current
+            configuration and the remaining values in this call override it.
+            Apply configuration changes before initializing the state, or call
+            :meth:`initialize_state` afterward to rebuild the solver and reset
+            simulation history.
         """
+        parameters = dict(parameters)
+        config_path = parameters.pop("json_file_path", None)
+        if config_path is not None:
+            loaded_parameters = self._load_json_parameters(config_path)
+            self.parameters = {
+                "json_file_path": str(config_path),
+                **loaded_parameters,
+            }
+
         for key, value in parameters.items():
             if isinstance(value, dict) and isinstance(self.parameters.get(key), dict):
                 self.parameters[key].update(value)
@@ -216,9 +252,7 @@ class BHEGeoloop(DynamicModel):
             "flow_data",
             "variables_config",
         ]
-        json_parameters = load_nested_config(json_file_path, keysneeded, keysoptional)
-        for key, value in json_parameters.items():
-            self.parameters[key] = value
+        return load_nested_config(json_file_path, keysneeded, keysoptional)
 
     def _set_empty_output(self):
         """Reset output to NaN/empty placeholders (e.g. before the first valid input)."""

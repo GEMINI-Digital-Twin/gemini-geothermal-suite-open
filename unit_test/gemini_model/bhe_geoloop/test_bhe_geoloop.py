@@ -1,6 +1,8 @@
 """Unit tests for the geoloop BHE model."""
 
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 
@@ -73,6 +75,29 @@ class TestBHEGeoloop(unittest.TestCase):
 
 		low_k = self._run_tin({"k_s": [1.5, 1, 0.8], "z_k_s": [100, 200, 300]})
 		self.assertAlmostEqual(round(low_k["heat_extracted"], 0), 3425)
+
+
+class TestBHEGeoloopConfiguration(unittest.TestCase):
+	"""Tests for loading alternative BHE configuration files."""
+
+	def test_json_file_path_replaces_default_and_applies_overrides(self):
+		"""Load the test-owned JSON config and apply same-call overrides."""
+		default_parameters = {"H": 100, "D": 5, "Tin": 5, "k_g": [0.7]}
+		loader = "gemini_model.bhe_geoloop.bhe_geoloop.load_nested_config"
+		with patch(loader, return_value=default_parameters):
+			model = BHEGeoloop()
+
+		model.update_parameters({"H": 300, "k_g": [0.8]})
+		custom_config_path = Path(__file__).parent / "fixtures" / "custom_bhe_config.json"
+		model.update_parameters({"json_file_path": str(custom_config_path), "H": 250})
+
+		self.assertEqual(model.parameters["H"], 250)
+		self.assertEqual(model.parameters["Tin"], 8)
+		self.assertEqual(model.parameters["D"], 6)
+		self.assertEqual(model.parameters["k_g"], [0.844])
+		self.assertEqual(model.parameters["json_file_path"], str(custom_config_path))
+		model.initialize_state({})
+		self.assertEqual(model._config.H, 250)
 
 
 if __name__ == "__main__":
