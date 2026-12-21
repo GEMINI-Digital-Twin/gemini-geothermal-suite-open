@@ -23,10 +23,6 @@ Current scope and outstanding work
     depth-dependent profiles. Multi-step accumulation, reset/missing-input
     behavior, lithology conversion, optimization, and GEMINI framework
     integration are not covered by tests.
-* Packaging compatibility needs attention: this project declares Python 3.11
-    support, while the ``geoloop`` dependency is declared only for Python 3.12.
-    The module imports ``geoloop`` unconditionally, so it cannot be imported in
-    the supported Python 3.11 environment without resolving that mismatch.
 """
 
 from pathlib import Path
